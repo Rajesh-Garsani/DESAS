@@ -1,0 +1,719 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+/* ============================================================
+   Event Detail — scoped styles (self-contained, no external deps)
+   ============================================================ */
+.ed-page {
+    padding: 2.5rem 0 5rem;
+    background: var(--paper);
+}
+
+.ed-card {
+    background: #fff;
+    border: 1px solid rgba(11, 18, 32, 0.07);
+    border-radius: 24px;
+    box-shadow: 0 4px 12px rgba(11, 18, 32, 0.04), 0 20px 48px rgba(11, 18, 32, 0.08);
+    overflow: hidden;
+}
+
+/* ---------- Hero banner ---------- */
+.ed-hero {
+    position: relative;
+    padding: 2.5rem 2.5rem 2.25rem;
+    background: linear-gradient(135deg, #0b1220 0%, #111a2e 55%, #16233b 100%);
+    color: #fff;
+    overflow: hidden;
+}
+
+.ed-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.28), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.18), transparent 45%);
+    pointer-events: none;
+}
+
+.ed-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+    pointer-events: none;
+}
+
+.ed-hero > * { position: relative; z-index: 2; }
+
+.ed-hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+}
+
+.ed-title {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(1.6rem, 3vw, 2.25rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #fff;
+    margin: 0;
+    line-height: 1.15;
+}
+
+.ed-type-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    margin-top: 0.65rem;
+}
+
+.ed-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    backdrop-filter: blur(8px);
+    white-space: nowrap;
+}
+
+.ed-status-pill::before {
+    content: '';
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.ed-status-pill.pending  { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+.ed-status-pill.approved { background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+.ed-status-pill.rejected { background: rgba(239,68,68,0.18);  color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+.ed-status-pill.assigned { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+.ed-status-pill.default  { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.85); border: 1px solid rgba(255,255,255,0.2); }
+
+.ed-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.ed-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.86rem;
+    color: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 0.4rem 0.85rem;
+    border-radius: 10px;
+    backdrop-filter: blur(8px);
+}
+
+.ed-meta-chip i { color: #34d399; font-size: 0.85rem; }
+
+/* ---------- Body ---------- */
+.ed-body { padding: 2rem 2.5rem 2.5rem; }
+
+.ed-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.ed-panel {
+    background: var(--paper);
+    border: 1px solid rgba(11, 18, 32, 0.06);
+    border-radius: 16px;
+    padding: 1.5rem;
+}
+
+.ed-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--slate-500);
+    margin: 0 0 1.15rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--slate-200);
+}
+
+.ed-panel-title i {
+    width: 28px; height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: var(--emerald-50);
+    color: var(--emerald-600);
+    font-size: 0.85rem;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+/* Info rows */
+.ed-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.65rem 0;
+    border-bottom: 1px dashed var(--slate-200);
+    font-size: 0.9rem;
+}
+.ed-info-row:last-child { border-bottom: none; padding-bottom: 0; }
+.ed-info-row .lbl { color: var(--slate-500); font-weight: 500; }
+.ed-info-row .val { color: var(--ink-900); font-weight: 600; text-align: right; }
+
+/* ---------- Requirement tiles (2x2) ---------- */
+.ed-req-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+}
+
+.ed-req-tile {
+    background: #fff;
+    border: 1px solid rgba(11, 18, 32, 0.07);
+    border-radius: 14px;
+    padding: 1rem 0.75rem;
+    text-align: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.ed-req-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(11, 18, 32, 0.08);
+    border-color: rgba(16, 185, 129, 0.3);
+}
+
+.ed-req-tile.total {
+    background: linear-gradient(135deg, var(--emerald-50), rgba(16, 185, 129, 0.04));
+    border-color: rgba(16, 185, 129, 0.25);
+}
+
+.ed-req-icon {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+    background: var(--emerald-50);
+    color: var(--emerald-600);
+}
+
+.ed-req-tile.total .ed-req-icon {
+    background: linear-gradient(135deg, var(--emerald-500), var(--emerald-600));
+    color: #fff;
+}
+
+.ed-req-value {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.65rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--ink-900);
+    line-height: 1;
+    margin-bottom: 0.25rem;
+}
+
+.ed-req-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--slate-500);
+}
+
+/* ---------- Assigned personnel ---------- */
+.ed-assigned {
+    margin-bottom: 2rem;
+}
+
+.ed-assign-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ed-assign-table th {
+    text-align: left;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--slate-500);
+    padding: 0.65rem 0.85rem;
+    background: var(--paper);
+    border-bottom: 1px solid var(--slate-200);
+}
+
+.ed-assign-table td {
+    padding: 0.8rem 0.85rem;
+    border-bottom: 1px solid var(--slate-100);
+    font-size: 0.9rem;
+    color: var(--ink-700);
+}
+
+.ed-assign-table tr:last-child td { border-bottom: none; }
+
+.ed-guard-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: var(--emerald-50);
+    color: var(--emerald-600);
+}
+
+/* ---------- Reviews section ---------- */
+.ed-reviews-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.ed-review-card {
+    background: #fff;
+    border: 1px solid rgba(11, 18, 32, 0.06);
+    border-radius: 14px;
+    padding: 1.15rem 1.35rem;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.ed-review-card:hover {
+    box-shadow: 0 8px 20px rgba(11, 18, 32, 0.06);
+    border-color: rgba(16, 185, 129, 0.2);
+}
+
+.ed-review-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.65rem;
+}
+
+.ed-review-author {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--ink-900);
+}
+
+.ed-review-avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--emerald-500), var(--emerald-600));
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-family: 'Sora', sans-serif;
+}
+
+.ed-review-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #b45309;
+    background: var(--warning-50);
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+}
+
+.ed-review-text {
+    margin: 0 0 0.65rem;
+    font-size: 0.92rem;
+    color: var(--ink-700);
+    line-height: 1.55;
+}
+
+.ed-review-date {
+    font-size: 0.78rem;
+    color: var(--slate-400);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+/* Compact empty state (not a giant box!) */
+.ed-empty-compact {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.15rem 1.25rem;
+    background: var(--paper);
+    border: 1px dashed var(--slate-300);
+    border-radius: 14px;
+}
+
+.ed-empty-compact-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: var(--emerald-50);
+    color: var(--emerald-500);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+.ed-empty-compact h6 {
+    margin: 0 0 0.15rem;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--ink-900);
+}
+
+.ed-empty-compact p {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--slate-500);
+}
+
+/* ---------- Footer actions ---------- */
+.ed-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--slate-200);
+    margin-top: 2rem;
+}
+
+.ed-footer-left,
+.ed-footer-right {
+    display: flex;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+/* Status locked pill */
+.ed-locked-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 0.55rem 1rem;
+    border-radius: 10px;
+    background: var(--paper);
+    border: 1px solid var(--slate-200);
+    color: var(--slate-500);
+}
+
+.ed-locked-status.pending  { background: var(--warning-50); border-color: rgba(245,158,11,0.25); color: #b45309; }
+.ed-locked-status.approved { background: var(--info-50);    border-color: rgba(14,165,233,0.25); color: #0369a1; }
+.ed-locked-status.assigned { background: var(--emerald-50); border-color: rgba(16,185,129,0.25); color: #047857; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 767px) {
+    .ed-hero { padding: 1.75rem 1.25rem 1.5rem; }
+    .ed-body { padding: 1.35rem 1.25rem 1.75rem; }
+    .ed-grid { grid-template-columns: 1fr; gap: 1rem; }
+    .ed-panel { padding: 1.15rem; }
+    .ed-footer { flex-direction: column; align-items: stretch; }
+    .ed-footer-left,
+    .ed-footer-right { width: 100%; }
+    .ed-footer-left .btn,
+    .ed-footer-right .btn,
+    .ed-footer-right .ed-locked-status { flex: 1; justify-content: center; }
+    .ed-assign-table th:nth-child(3),
+    .ed-assign-table td:nth-child(3) { display: none; }
+}
+
+@media (max-width: 480px) {
+    .ed-req-grid { grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+    .ed-req-tile { padding: 0.8rem 0.5rem; }
+    .ed-req-value { font-size: 1.35rem; }
+    .ed-req-label { font-size: 0.65rem; }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="ed-page">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+
+                <!-- ============ MAIN CARD ============ -->
+                <div class="ed-card">
+
+                    <!-- ---------- Hero ---------- -->
+                    <div class="ed-hero">
+                        <div class="ed-hero-top">
+                            <div>
+                                <h1 class="ed-title">{{ event.name }}</h1>
+                                <span class="ed-type-pill">
+                                    <i class="bi bi-tag-fill"></i>
+                                    {{ event.get_event_type_display }}
+                                </span>
+                            </div>
+
+                            <span class="ed-status-pill
+                                {% if event.status == 'pending' %}pending
+                                {% elif event.status == 'approved' %}approved
+                                {% elif event.status == 'rejected' %}rejected
+                                {% elif event.status == 'assigned' %}assigned
+                                {% else %}default{% endif %}">
+                                {{ event.get_status_display }}
+                            </span>
+                        </div>
+
+                        <div class="ed-meta-row">
+                            <span class="ed-meta-chip">
+                                <i class="bi bi-calendar-event"></i>
+                                {{ event.datetime }}
+                            </span>
+                            <span class="ed-meta-chip">
+                                <i class="bi bi-geo-alt"></i>
+                                {{ event.location }}
+                            </span>
+                            <span class="ed-meta-chip">
+                                <i class="bi bi-people"></i>
+                                {{ event.crowd_size }} expected
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- ---------- Body ---------- -->
+                    <div class="ed-body">
+
+                        <!-- Two-column grid -->
+                        <div class="ed-grid">
+
+                            <!-- Event details -->
+                            <div class="ed-panel">
+                                <h2 class="ed-panel-title">
+                                    <i class="bi bi-info-circle"></i>
+                                    Event Details
+                                </h2>
+
+                                <div class="ed-info-row">
+                                    <span class="lbl">Type</span>
+                                    <span class="val">{{ event.get_event_type_display }}</span>
+                                </div>
+                                <div class="ed-info-row">
+                                    <span class="lbl">Date &amp; Time</span>
+                                    <span class="val">{{ event.datetime }}</span>
+                                </div>
+                                <div class="ed-info-row">
+                                    <span class="lbl">Location</span>
+                                    <span class="val">{{ event.location }}</span>
+                                </div>
+                                <div class="ed-info-row">
+                                    <span class="lbl">Expected Crowd</span>
+                                    <span class="val">{{ event.crowd_size }}</span>
+                                </div>
+                            </div>
+
+                            <!-- Security requirements (2x2 tiles) -->
+                            <div class="ed-panel">
+                                <h2 class="ed-panel-title">
+                                    <i class="bi bi-shield-check"></i>
+                                    Security Requirements
+                                </h2>
+
+                                <div class="ed-req-grid">
+                                    <div class="ed-req-tile">
+                                        <div class="ed-req-icon"><i class="bi bi-person-badge"></i></div>
+                                        <div class="ed-req-value">{{ event.police_count }}</div>
+                                        <div class="ed-req-label">Police Officers</div>
+                                    </div>
+
+                                    <div class="ed-req-tile">
+                                        <div class="ed-req-icon"><i class="bi bi-shield-shaded"></i></div>
+                                        <div class="ed-req-value">{{ event.commando_count }}</div>
+                                        <div class="ed-req-label">Commandos</div>
+                                    </div>
+
+                                    <div class="ed-req-tile">
+                                        <div class="ed-req-icon"><i class="bi bi-person-check"></i></div>
+                                        <div class="ed-req-value">{{ event.security_guard_count }}</div>
+                                        <div class="ed-req-label">Security Guards</div>
+                                    </div>
+
+                                    <div class="ed-req-tile total">
+                                        <div class="ed-req-icon"><i class="bi bi-people-fill"></i></div>
+                                        <div class="ed-req-value">{{ event.total_guards_requested }}</div>
+                                        <div class="ed-req-label">Total Personnel</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div><!-- /.ed-grid -->
+
+                        <!-- Assigned personnel -->
+                        {% if event.assignments.exists %}
+                        <div class="ed-assigned">
+                            <h2 class="ed-panel-title">
+                                <i class="bi bi-person-badge"></i>
+                                Assigned Security Personnel
+                            </h2>
+
+                            <div class="table-responsive" style="border-radius:14px;border:1px solid rgba(11,18,32,0.06);overflow:hidden;">
+                                <table class="ed-assign-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Guard Name</th>
+                                            <th>Type</th>
+                                            <th>Assigned</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for assignment in event.assignments.all %}
+                                            {% for guard in assignment.guards.all %}
+                                            <tr>
+                                                <td>
+                                                    <span class="ed-guard-badge">
+                                                        <i class="bi bi-person-fill"></i>
+                                                        {{ guard.username }}
+                                                    </span>
+                                                </td>
+                                                <td>{{ guard.guard_profile.get_guard_type_display }}</td>
+                                                <td>{{ assignment.assigned_at }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Reviews -->
+                        <div>
+                            <h2 class="ed-panel-title">
+                                <i class="bi bi-chat-square-quote"></i>
+                                Reviews
+                            </h2>
+
+                            {% if event.reviews.all %}
+                            <div class="ed-reviews-list">
+                                {% for review in event.reviews.all %}
+                                <div class="ed-review-card">
+                                    <div class="ed-review-top">
+                                        <span class="ed-review-author">
+                                            <span class="ed-review-avatar">
+                                                {{ review.registrar.username|slice:":1"|upper }}
+                                            </span>
+                                            {{ review.registrar.username }}
+                                        </span>
+                                        <span class="ed-review-rating">
+                                            <i class="bi bi-star-fill"></i>
+                                            {{ review.rating }}/5
+                                        </span>
+                                    </div>
+                                    <p class="ed-review-text">{{ review.message }}</p>
+                                    <span class="ed-review-date">
+                                        <i class="bi bi-clock"></i>
+                                        {{ review.created_at }}
+                                    </span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="ed-empty-compact">
+                                <span class="ed-empty-compact-icon">
+                                    <i class="bi bi-chat-dots"></i>
+                                </span>
+                                <div>
+                                    <h6>No reviews yet</h6>
+                                    <p>Reviews from the organizer will appear here after the event.</p>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            {% if event.datetime < now %}
+                            <div class="mt-3">
+                                <a href="{% url 'add_review' event.id %}" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-pencil-square me-1"></i> Leave a Review
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Footer actions -->
+                        <div class="ed-footer">
+                            <div class="ed-footer-left">
+                                <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left"></i> Back
+                                </a>
+                                <a href="{% url 'export_event_pdf' event.id %}"
+                                   target="_blank"
+                                   class="btn btn-outline-primary">
+                                    <i class="bi bi-file-earmark-pdf"></i> PDF
+                                </a>
+                            </div>
+
+                            <div class="ed-footer-right">
+                                {% if event.status == 'pending' %}
+                                    <span class="ed-locked-status pending">
+                                        <i class="bi bi-hourglass-split"></i> Waiting for Approval
+                                    </span>
+                                {% elif event.status == 'approved' %}
+                                    <span class="ed-locked-status approved">
+                                        <i class="bi bi-person-check"></i> Waiting for Assignment
+                                    </span>
+                                {% elif event.status == 'assigned' %}
+                                    <span class="ed-locked-status assigned">
+                                        <i class="bi bi-shield-check"></i> Security Assigned
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                    </div><!-- /.ed-body -->
+                </div><!-- /.ed-card -->
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

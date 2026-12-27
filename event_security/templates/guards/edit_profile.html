@@ -1,0 +1,119 @@
+{# templates/guards/edit_profile.html #}
+{% extends "base.html" %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="container my-5">
+
+    <div class="page-title-row">
+        <div>
+            <h2>Edit Guard Profile</h2>
+            <p class="subtitle">Keep your information up to date</p>
+        </div>
+        <a href="{% url 'guard_dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back
+        </a>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Form -->
+        <div class="col-lg-8 reveal">
+            <div class="card shadow-lg">
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                <i class="bi bi-exclamation-octagon-fill"></i>
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="{{ form.cnic.id_for_label }}">CNIC</label>
+                                {{ form.cnic }}
+                                {% if form.cnic.errors %}
+                                    <div class="text-danger small mt-1">{{ form.cnic.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="{{ form.age.id_for_label }}">Age</label>
+                                {{ form.age }}
+                                {% if form.age.errors %}
+                                    <div class="text-danger small mt-1">{{ form.age.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="{{ form.experience.id_for_label }}">
+                                    Experience (years)
+                                </label>
+                                {{ form.experience }}
+                                {% if form.experience.errors %}
+                                    <div class="text-danger small mt-1">{{ form.experience.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="{{ form.guard_type.id_for_label }}">
+                                    Guard Type
+                                </label>
+                                {{ form.guard_type }}
+                                {% if form.guard_type.errors %}
+                                    <div class="text-danger small mt-1">{{ form.guard_type.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label" for="{{ form.photo.id_for_label }}">
+                                    Profile Photo
+                                </label>
+                                {{ form.photo }}
+                                <div class="form-text">JPG or PNG, max 5MB. Square photos look best.</div>
+                                {% if form.photo.errors %}
+                                    <div class="text-danger small mt-1">{{ form.photo.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between gap-2 mt-4 flex-wrap">
+                            <a href="{% url 'guard_dashboard' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-lg me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check2 me-1"></i> Save Profile
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Current photo -->
+        <div class="col-lg-4 reveal">
+            <div class="profile-edit-side">
+                <div class="current-photo-card">
+                    <div class="detail-section-title justify-content-center" style="justify-content:center;">
+                        <i class="bi bi-image"></i> Current Photo
+                    </div>
+
+                    {% if guard_profile.photo %}
+                        <img src="{{ guard_profile.photo.url }}" alt="Profile photo">
+                    {% else %}
+                        <div class="empty-state" style="padding:1.5rem 1rem;">
+                            <i class="bi bi-person-bounding-box"></i>
+                            <p class="mb-0" style="font-size:0.88rem;">No photo uploaded yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

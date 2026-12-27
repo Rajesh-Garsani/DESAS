@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-xl-6">
+
+            <div class="page-title-row">
+                <div>
+                    <h2>Leave a Review</h2>
+                    <p class="subtitle">Share your experience with EventSecure</p>
+                </div>
+                <a href="{% url 'event_detail' event.id %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Back
+                </a>
+            </div>
+
+            <div class="card shadow-lg reveal">
+                <div class="detail-hero" style="padding: 1.75rem 1.75rem;">
+                    <h2 class="h4 mb-1">
+                        <i class="bi bi-chat-square-quote me-1"></i>
+                        {{ event.name }}
+                    </h2>
+                    <div class="hero-meta">
+                        <span><i class="bi bi-calendar-event"></i>{{ event.datetime }}</span>
+                        <span><i class="bi bi-geo-alt"></i>{{ event.location }}</span>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {{ form.as_p }}
+
+                        <div class="d-flex gap-2 mt-4">
+                            <a href="{% url 'event_detail' event.id %}"
+                               class="btn btn-outline-secondary">
+                                <i class="bi bi-x-lg me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary flex-grow-1">
+                                <i class="bi bi-send me-1"></i> Submit Review
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

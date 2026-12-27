@@ -1,0 +1,147 @@
+<footer class="footer-premium">
+    <style>
+        .footer-premium .footer-main {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 2.25rem 3rem;
+            padding: 3.5rem 0 2.5rem;
+            align-items: flex-start;
+        }
+
+        .footer-premium .footer-brand-block {
+            flex: 1 1 280px;
+            max-width: 380px;
+        }
+
+        .footer-premium .footer-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            font-family: 'Sora', sans-serif;
+            font-weight: 800;
+            font-size: 1.08rem;
+            letter-spacing: -0.03em;
+            color: #fff;
+            margin-bottom: 0.85rem;
+        }
+
+        .footer-premium .footer-desc {
+            color: rgba(255, 255, 255, 0.58);
+            font-size: 0.88rem;
+            line-height: 1.65;
+            margin: 0;
+        }
+
+        .footer-premium .footer-sections-wrap {
+            flex: 2 1 460px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.75rem 2rem;
+        }
+
+        .footer-premium .footer-col-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: rgba(255, 255, 255, 0.42);
+            margin-bottom: 1rem;
+        }
+
+        .footer-premium .footer-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .footer-premium .footer-links li {
+            margin-bottom: 0.55rem;
+        }
+
+        .footer-premium .footer-links a {
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 0.88rem;
+            transition: color 0.2s ease, padding-left 0.2s ease;
+            display: inline-block;
+        }
+
+        .footer-premium .footer-links a:hover {
+            color: #34d399;
+            padding-left: 3px;
+        }
+
+        .footer-premium .footer-legal {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 1.35rem 0 1.65rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+            font-size: 0.82rem;
+            color: rgba(255, 255, 255, 0.45);
+        }
+
+        @media (max-width: 767px) {
+            .footer-premium .footer-main {
+                flex-direction: column;
+                padding: 2.5rem 0 2rem;
+            }
+            .footer-premium .footer-brand-block {
+                max-width: 100%;
+                text-align: center;
+                margin: 0 auto;
+            }
+            .footer-premium .footer-sections-wrap {
+                width: 100%;
+                grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+                text-align: center;
+            }
+        }
+    </style>
+
+    <div class="container">
+
+        <div class="footer-main">
+
+            <!-- Brand icon + small intro -->
+            <div class="footer-brand-block">
+                <div class="footer-brand">
+                    <span class="navbar-brand-icon"><i class="bi bi-shield-fill-check"></i></span>
+                    <span>EventSecure</span>
+                </div>
+                <p class="footer-desc">
+                    The professional platform for event security management — connecting organizers with verified, trained personnel for safe, successful events.
+                </p>
+            </div>
+
+            <!-- Dynamic columns from Django Admin -->
+            {% if footer_sections %}
+            <div class="footer-sections-wrap">
+                {% for section in footer_sections %}
+                <div>
+                    <h6 class="footer-col-title">{{ section.title }}</h6>
+                    <ul class="footer-links">
+                        {% for link in section.links.all %}
+                            <li>
+                                <a href="{{ link.get_url }}"
+                                   {% if link.external_url %}target="_blank" rel="noopener noreferrer"{% endif %}>
+                                    {{ link.name }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+        </div>
+
+        <!-- Centered copyright -->
+        <div class="footer-legal">
+            © {% now "Y" %} EventSecure. All rights reserved.
+        </div>
+
+    </div>
+</footer>

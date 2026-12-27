@@ -1,0 +1,617 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+/* ============================================================
+   Guard Assignments Page — Scoped Premium UI
+   ============================================================ */
+.asg-page {
+    padding-bottom: 5rem;
+    background: var(--paper, #f8fafc);
+}
+
+/* ---------- Hero Header ---------- */
+.asg-hero {
+    position: relative;
+    padding: 3.25rem 0 3rem;
+    background: linear-gradient(135deg, #0b1220 0%, #111a2e 55%, #16233b 100%);
+    color: #fff;
+    overflow: hidden;
+    margin-bottom: 2.5rem;
+}
+
+.asg-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 18% 25%, rgba(16, 185, 129, 0.25), transparent 45%),
+        radial-gradient(circle at 82% 75%, rgba(245, 158, 11, 0.16), transparent 45%);
+    pointer-events: none;
+}
+
+.asg-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at center, black 25%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 25%, transparent 80%);
+    pointer-events: none;
+}
+
+.asg-hero > .container { position: relative; z-index: 2; }
+
+.asg-hero-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.asg-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    margin-bottom: 0.85rem;
+}
+
+.asg-hero h1 {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.12;
+    color: #fff;
+    margin: 0 0 0.5rem;
+}
+
+.asg-hero h1 .accent {
+    background: linear-gradient(135deg, #34d399 0%, #10b981 55%, #fbbf24 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.asg-hero p {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.96rem;
+    margin: 0;
+    max-width: 540px;
+}
+
+.asg-hero-actions {
+    display: flex;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.asg-hero-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 0.58rem 1.05rem;
+    border-radius: 12px;
+    backdrop-filter: blur(8px);
+    text-decoration: none;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.asg-hero-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.asg-hero-btn.primary {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border-color: transparent;
+    box-shadow: 0 8px 22px rgba(16, 185, 129, 0.32);
+}
+
+.asg-hero-btn.primary:hover {
+    box-shadow: 0 12px 28px rgba(16, 185, 129, 0.44);
+}
+
+/* ---------- Summary Strip ---------- */
+.asg-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.asg-stat {
+    background: #fff;
+    border: 1px solid rgba(11, 18, 32, 0.07);
+    border-radius: 18px;
+    padding: 1.15rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.95rem;
+    box-shadow: 0 2px 8px rgba(11, 18, 32, 0.04);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    text-decoration: none;
+    color: inherit;
+}
+
+.asg-stat:hover {
+    transform: translateY(-2px);
+    border-color: rgba(16, 185, 129, 0.3);
+}
+
+.asg-stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #ecfdf5;
+    color: #059669;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.asg-stat.amber .asg-stat-icon {
+    background: #fffbeb;
+    color: #d97706;
+}
+
+.asg-stat.info .asg-stat-icon {
+    background: #f0f9ff;
+    color: #0284c7;
+}
+
+.asg-stat-val {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #0b1220;
+    line-height: 1.1;
+}
+
+.asg-stat-lbl {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #64748b;
+    margin-top: 0.15rem;
+}
+
+/* ---------- Assignment List Card ---------- */
+.asg-panel {
+    background: #fff;
+    border: 1px solid rgba(11, 18, 32, 0.07);
+    border-radius: 24px;
+    box-shadow: 0 4px 12px rgba(11, 18, 32, 0.04), 0 20px 48px rgba(11, 18, 32, 0.07);
+    overflow: hidden;
+}
+
+.asg-panel-head {
+    padding: 1.35rem 1.75rem;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.asg-panel-head-left {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.asg-panel-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #ecfdf5;
+    color: #059669;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+}
+
+.asg-panel-head h2 {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #0b1220;
+    margin: 0 0 0.1rem;
+}
+
+.asg-panel-head p {
+    font-size: 0.82rem;
+    color: #64748b;
+    margin: 0;
+}
+
+.asg-count-chip {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #334155;
+    background: #f1f5f9;
+    padding: 0.32rem 0.75rem;
+    border-radius: 999px;
+}
+
+/* ---------- Duty Rows ---------- */
+.asg-list {
+    padding: 1.35rem 1.75rem 1.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+
+.asg-duty-card {
+    background: #f8fafc;
+    border: 1px solid rgba(11, 18, 32, 0.07);
+    border-radius: 18px;
+    padding: 1.35rem 1.45rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.asg-duty-card:hover {
+    background: #fff;
+    border-color: rgba(16, 185, 129, 0.32);
+    box-shadow: 0 10px 28px rgba(11, 18, 32, 0.07);
+}
+
+.asg-duty-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    min-width: 0;
+    flex: 1;
+}
+
+.asg-duty-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    box-shadow: 0 8px 18px rgba(16, 185, 129, 0.26);
+}
+
+.asg-duty-content {
+    min-width: 0;
+    flex: 1;
+}
+
+.asg-duty-name {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: #0b1220;
+    margin: 0 0 0.55rem;
+    line-height: 1.2;
+}
+
+.asg-duty-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+}
+
+.asg-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #475569;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    padding: 0.34rem 0.7rem;
+    border-radius: 10px;
+}
+
+.asg-meta-chip i {
+    color: #059669;
+    font-size: 0.82rem;
+}
+
+/* Status Pill */
+.asg-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.28rem 0.72rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.asg-status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.asg-status.assigned  { background: rgba(14, 165, 233, 0.12); color: #0369a1; }
+.asg-status.approved  { background: #ecfdf5; color: #047857; }
+.asg-status.completed { background: #ecfdf5; color: #047857; }
+.asg-status.pending   { background: #fffbeb; color: #b45309; }
+.asg-status.rejected  { background: #fef2f2; color: #b91c1c; }
+.asg-status.default   { background: #f1f5f9; color: #475569; }
+
+.asg-duty-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.asg-view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    font-size: 0.86rem;
+    font-weight: 700;
+    padding: 0.62rem 1.15rem;
+    border-radius: 12px;
+    background: #fff;
+    border: 1.5px solid rgba(16, 185, 129, 0.45);
+    color: #059669;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.asg-view-btn:hover {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border-color: transparent;
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(16, 185, 129, 0.32);
+}
+
+/* ---------- Empty State ---------- */
+.asg-empty {
+    text-align: center;
+    padding: 3.5rem 1.5rem;
+    margin: 1.35rem 1.75rem 1.75rem;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 18px;
+}
+
+.asg-empty-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    background: #ecfdf5;
+    color: #10b981;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 0.9rem;
+}
+
+.asg-empty h5 {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #0b1220;
+    margin-bottom: 0.35rem;
+}
+
+.asg-empty p {
+    font-size: 0.88rem;
+    color: #64748b;
+    margin: 0 0 1.25rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 991px) {
+    .asg-stats { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 767px) {
+    .asg-hero { padding: 2.25rem 0; margin-bottom: 1.75rem; }
+    .asg-hero-actions { width: 100%; }
+    .asg-hero-btn { flex: 1; justify-content: center; }
+    .asg-panel-head { padding: 1.15rem 1.25rem; }
+    .asg-list { padding: 1rem 1.25rem 1.35rem; }
+    .asg-duty-card { padding: 1.15rem; }
+    .asg-duty-right { width: 100%; }
+    .asg-view-btn { width: 100%; }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="asg-page">
+
+    <!-- ============ HERO HEADER ============ -->
+    <section class="asg-hero">
+        <div class="container">
+            <div class="asg-hero-row">
+                <div>
+                    <span class="asg-eyebrow">
+                        <i class="bi bi-clipboard-check-fill"></i> Duty Roster
+                    </span>
+                    <h1>
+                        Your <span class="accent">Assignments</span>
+                    </h1>
+                    <p>All security duties currently assigned to your guard profile.</p>
+                </div>
+
+                <div class="asg-hero-actions">
+                    <a href="{% url 'guard_dashboard' %}" class="asg-hero-btn">
+                        <i class="bi bi-arrow-left"></i> Dashboard
+                    </a>
+                    <a href="{% url 'view_id_card' %}" class="asg-hero-btn primary">
+                        <i class="bi bi-card-heading"></i> ID Card
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <div class="container">
+
+        <!-- Summary Strip -->
+        <div class="asg-stats">
+            <div class="asg-stat">
+                <span class="asg-stat-icon">
+                    <i class="bi bi-clipboard2-check-fill"></i>
+                </span>
+                <div>
+                    <div class="asg-stat-val">{{ assignments|length }}</div>
+                    <div class="asg-stat-lbl">Total Assigned Duties</div>
+                </div>
+            </div>
+
+            <div class="asg-stat amber">
+                <span class="asg-stat-icon">
+                    <i class="bi bi-calendar-check-fill"></i>
+                </span>
+                <div>
+                    <div class="asg-stat-val">
+                        {% if assignments %}Active{% else %}None{% endif %}
+                    </div>
+                    <div class="asg-stat-lbl">Roster Status</div>
+                </div>
+            </div>
+
+            <a href="{% url 'guard_dashboard' %}" class="asg-stat info">
+                <span class="asg-stat-icon">
+                    <i class="bi bi-shield-check"></i>
+                </span>
+                <div>
+                    <div class="asg-stat-val">Guard Portal</div>
+                    <div class="asg-stat-lbl">Return to main dashboard</div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Assignments Panel -->
+        <div class="asg-panel">
+            <div class="asg-panel-head">
+                <div class="asg-panel-head-left">
+                    <span class="asg-panel-icon">
+                        <i class="bi bi-list-check"></i>
+                    </span>
+                    <div>
+                        <h2>Current Duty Roster</h2>
+                        <p>Click on any assignment to view full on-site details</p>
+                    </div>
+                </div>
+
+                <span class="asg-count-chip">
+                    {{ assignments|length }} assignment{{ assignments|length|pluralize }}
+                </span>
+            </div>
+
+            {% if assignments %}
+            <div class="asg-list">
+                {% for assignment in assignments %}
+                <div class="asg-duty-card">
+
+                    <!-- Left: Event Info -->
+                    <div class="asg-duty-left">
+                        <span class="asg-duty-icon">
+                            <i class="bi bi-shield-check"></i>
+                        </span>
+
+                        <div class="asg-duty-content">
+                            <h3 class="asg-duty-name">{{ assignment.event.name }}</h3>
+
+                            <div class="asg-duty-meta">
+                                <span class="asg-meta-chip">
+                                    <i class="bi bi-calendar-event"></i>
+                                    {{ assignment.event.datetime }}
+                                </span>
+                                <span class="asg-meta-chip">
+                                    <i class="bi bi-geo-alt-fill"></i>
+                                    {{ assignment.event.location }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Status + Action -->
+                    <div class="asg-duty-right">
+                        <span class="asg-status
+                            {% if assignment.event.status == 'assigned' %}assigned
+                            {% elif assignment.event.status == 'approved' %}approved
+                            {% elif assignment.event.status == 'completed' %}completed
+                            {% elif assignment.event.status == 'pending' %}pending
+                            {% elif assignment.event.status == 'rejected' %}rejected
+                            {% else %}default{% endif %}">
+                            {{ assignment.event.get_status_display }}
+                        </span>
+
+                        <a href="{% url 'assignment_detail' assignment.id %}"
+                           class="asg-view-btn">
+                            <i class="bi bi-eye-fill"></i> View Details
+                        </a>
+                    </div>
+
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="asg-empty">
+                <div class="asg-empty-icon">
+                    <i class="bi bi-clipboard-x"></i>
+                </div>
+                <h5>No assignments yet</h5>
+                <p>You don't have any security duties assigned right now. Check back after an admin assigns you to an event.</p>
+                <a href="{% url 'guard_dashboard' %}" class="asg-view-btn">
+                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+</div>
+{% endblock %}

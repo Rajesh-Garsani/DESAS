@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="auth-shell">
+
+    <!-- Brand panel -->
+    <aside class="auth-aside">
+        <a href="{% url 'home' %}" class="auth-aside-brand">
+            <span class="navbar-brand-icon"><i class="bi bi-shield-fill-check"></i></span>
+            <span>EventSecure</span>
+        </a>
+
+        <div class="auth-aside-quote">
+            <h2>Welcome back to the <span class="accent">control room.</span></h2>
+            <p>Sign in to manage events, review your assignments, and keep every guest safe.</p>
+
+            <ul class="auth-aside-benefits">
+                <li><i class="bi bi-check-lg"></i> Verified security personnel network</li>
+                <li><i class="bi bi-check-lg"></i> Real-time assignment tracking</li>
+                <li><i class="bi bi-check-lg"></i> Exportable event reports</li>
+            </ul>
+        </div>
+
+        <div class="auth-aside-foot">
+            © {% now "Y" %} EventSecure. All rights reserved.
+        </div>
+    </aside>
+
+    <!-- Form panel -->
+    <main class="auth-main">
+        <div class="auth-form-wrap">
+
+            <div class="auth-form-head">
+                <h1>Sign in</h1>
+                <p>Enter your credentials to continue.</p>
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {{ form|crispy }}
+
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        Sign in <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+
+            <div class="auth-form-foot">
+                New to EventSecure? <a href="{% url 'register_event_registrar' %}">Create an account</a>
+            </div>
+
+        </div>
+    </main>
+</div>
+{% endblock %}

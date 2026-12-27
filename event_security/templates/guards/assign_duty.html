@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container my-5">
+
+    <div class="page-title-row">
+        <div>
+            <h2>Assign Security Duty</h2>
+            <p class="subtitle">Select an event, then choose the security personnel to assign.</p>
+        </div>
+        <a href="{% url 'manage_events' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back
+        </a>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        <!-- Event picker -->
+        <div class="card mb-4 reveal">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="icon-badge soft-primary">
+                        <i class="bi bi-calendar-event"></i>
+                    </div>
+                    <div>
+                        <h3 class="h5 mb-0">Select Event</h3>
+                        <p class="text-muted mb-0" style="font-size:0.88rem;">
+                            Choose the event you want to assign security to.
+                        </p>
+                    </div>
+                </div>
+
+                <select class="form-select form-select-lg" name="event" required>
+                    <option value="" selected disabled>Choose an event…</option>
+                    {% for event in events %}
+                    <option value="{{ event.id }}">
+                        {{ event.name }} — {{ event.datetime|date:"M d, Y" }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <!-- Available guards -->
+        <div class="card mb-4 reveal">
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="icon-badge soft-success">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <div>
+                            <h3 class="h5 mb-0">Available Security Personnel</h3>
+                            <p class="text-muted mb-0" style="font-size:0.88rem;">
+                                Click a row or checkbox to select.
+                            </p>
+                        </div>
+                    </div>
+
+                    <span class="selection-chip" id="selectionChip">
+                        <i class="bi bi-check2-square"></i>
+                        <span id="selectionCount">0</span> selected
+                    </span>
+                </div>
+
+                {% if guards %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle guard-select-table mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width:56px;">Select</th>
+                                <th>Name</th>
+                                <th>Type</th>
+                                <th>Experience</th>
+                                <th>Contact</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for guard in guards %}
+                            <tr data-guard-row>
+                                <td>
+                                    <div class="form-check d-flex justify-content-center">
+                                        <input class="form-check-input"
+                                               type="checkbox"
+                                               name="guards"
+                                               value="{{ guard.user.id }}"
+                                               id="guard-{{ guard.user.id }}">
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <span class="guard-avatar">
+                                            <i class="bi bi-person-fill"></i>
+                                        </span>
+                                        <strong>{{ guard.user.username }}</strong>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="status-badge assigned">
+                                        {{ guard.profile.get_guard_type_display }}
+                                    </span>
+                                </td>
+                                <td>{{ guard.profile.experience }} years</td>
+                                <td>
+                                    <i class="bi bi-telephone text-muted me-1"></i>
+                                    {{ guard.user.phone }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-person-x"></i>
+                    <h5>No guards available</h5>
+                    <p class="mb-0">There are no approved security guards available for assignment right now.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="d-grid reveal">
+            <button type="submit"
+                    class="btn btn-primary btn-lg"
+                    id="assignBtn"
+                    {% if not guards %}disabled{% endif %}>
+                <i class="bi bi-send-check me-1"></i> Assign Selected Personnel
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const rows      = document.querySelectorAll('[data-guard-row]');
+    const chip      = document.getElementById('selectionChip');
+    const countEl   = document.getElementById('selectionCount');
+    const assignBtn = document.getElementById('assignBtn');
+
+    function updateCount() {
+        const selected = document.querySelectorAll('input[name="guards"]:checked').length;
+        countEl.textContent = selected;
+        chip.classList.toggle('active', selected > 0);
+        if (assignBtn) assignBtn.disabled = selected === 0;
+    }
+
+    rows.forEach(row => {
+        const cb = row.querySelector('input[type="checkbox"]');
+        if (!cb) return;
+
+        // Click on row toggles checkbox (but ignore clicks directly on the checkbox)
+        row.addEventListener('click', (e) => {
+            if (e.target.type === 'checkbox' || e.target.closest('.form-check')) return;
+            cb.checked = !cb.checked;
+            row.classList.toggle('selected', cb.checked);
+            updateCount();
+        });
+
+        cb.addEventListener('change', () => {
+            row.classList.toggle('selected', cb.checked);
+            updateCount();
+        });
+    });
+
+    updateCount();
+});
+</script>
+{% endblock %}

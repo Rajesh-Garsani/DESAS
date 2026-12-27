@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container my-5">
+
+    <div class="page-title-row">
+        <div>
+            <h2>Your Duty History</h2>
+            <p class="subtitle">A complete record of all your assignments</p>
+        </div>
+        <div class="action-group">
+            <a href="{% url 'guard_dashboard' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Dashboard
+            </a>
+            <a href="{% url 'export_guard_history_pdf' %}" class="btn btn-outline-primary">
+                <i class="bi bi-file-earmark-pdf me-1"></i> Download PDF
+            </a>
+        </div>
+    </div>
+
+    <div class="card reveal">
+        <div class="card-body">
+
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="icon-badge soft-primary">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div>
+                    <h3 class="h5 mb-0">Assigned Events</h3>
+                    <p class="text-muted mb-0" style="font-size:0.88rem;">
+                        All events you've been assigned to
+                    </p>
+                </div>
+            </div>
+
+            {% if assignments %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Date &amp; Time</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for assignment in assignments %}
+                        <tr>
+                            <td><strong>{{ assignment.event.name }}</strong></td>
+                            <td>{{ assignment.event.datetime }}</td>
+                            <td>
+                                <i class="bi bi-geo-alt text-muted me-1"></i>
+                                {{ assignment.event.location }}
+                            </td>
+                            <td>
+                                <span class="status-badge
+                                    {% if assignment.event.status == 'assigned' %}assigned
+                                    {% elif assignment.event.status == 'approved' %}approved
+                                    {% elif assignment.event.status == 'pending' %}pending
+                                    {% elif assignment.event.status == 'rejected' %}rejected
+                                    {% else %}default{% endif %}">
+                                    {{ assignment.event.get_status_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding: 2rem 1rem;">
+                <i class="bi bi-clock-history"></i>
+                <h5 class="mb-1">No history yet</h5>
+                <p class="mb-0">Your completed and previous assignments will appear here.</p>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}

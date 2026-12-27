@@ -1,0 +1,388 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-6">
+                <span class="hero-eyebrow">
+                    <span class="dot"></span>
+                    Trusted by event teams nationwide
+                </span>
+
+                <h1>
+                    Security for events,<br>
+                    <span class="accent">engineered properly.</span>
+                </h1>
+
+                <p class="hero-sub">
+                    Connect with verified security professionals, plan crowd
+                    management and keep every guest safe — all in one
+                    beautifully simple platform.
+                </p>
+
+                <div class="hero-actions">
+                    {% if user.is_authenticated %}
+                        {% if user.is_event_registrar %}
+                            <a href="{% url 'add_event' %}" class="btn btn-hero-primary btn-xl">
+                                <i class="bi bi-plus-circle"></i> Add New Event
+                            </a>
+                            <a href="{% url 'dashboard' %}" class="btn btn-hero-ghost btn-xl">
+                                Dashboard <i class="bi bi-arrow-right"></i>
+                            </a>
+                        {% elif user.is_security_guard %}
+                            <a href="{% url 'assignments' %}" class="btn btn-hero-primary btn-xl">
+                                <i class="bi bi-clipboard-check"></i> View Assignments
+                            </a>
+                            <a href="{% url 'guard_dashboard' %}" class="btn btn-hero-ghost btn-xl">
+                                Dashboard <i class="bi bi-arrow-right"></i>
+                            </a>
+                        {% elif user.is_admin %}
+                            <a href="{% url 'admin_dashboard' %}" class="btn btn-hero-primary btn-xl">
+                                <i class="bi bi-grid"></i> Admin Panel
+                            </a>
+                            <a href="{% url 'manage_events' %}" class="btn btn-hero-ghost btn-xl">
+                                Manage Events <i class="bi bi-arrow-right"></i>
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'register_event_registrar' %}" class="btn btn-hero-primary btn-xl">
+                            Start free <i class="bi bi-arrow-right"></i>
+                        </a>
+                        <a href="{% url 'register_security_guard' %}" class="btn btn-hero-ghost btn-xl">
+                            Join as a guard
+                        </a>
+                    {% endif %}
+                </div>
+
+                <div class="hero-trust">
+                    <div class="hero-trust-item">
+                        <span class="hero-trust-value">{{ total_guards|default:"0" }}</span>
+                        <span class="hero-trust-label">Verified personnel</span>
+                    </div>
+                    <div class="hero-trust-item">
+                        <span class="hero-trust-value">{{ total_events|default:"0" }}</span>
+                        <span class="hero-trust-label">Events secured</span>
+                    </div>
+                    <div class="hero-trust-item">
+                        <span class="hero-trust-value">{{ total_registrars|default:"0" }}</span>
+                        <span class="hero-trust-label">Active organizers</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="hero-visual">
+                    <img src="{% static 'images/main.jfif' %}"
+                         alt="Professional security team"
+                         class="hero-img">
+
+                    <div class="hero-badge top-left">
+                        <span class="hero-badge-icon"><i class="bi bi-shield-check"></i></span>
+                        <div>
+                            <div style="font-size:0.7rem;color:#64748b;font-weight:500;">Live status</div>
+                            <div>All clear</div>
+                        </div>
+                    </div>
+
+                    <div class="hero-badge bottom-right amber">
+                        <span class="hero-badge-icon"><i class="bi bi-star-fill"></i></span>
+                        <div>
+                            <div style="font-size:0.7rem;color:#64748b;font-weight:500;">Average rating</div>
+                            <div>4.9 / 5.0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SERVICES
+     ============================================================ -->
+<section class="section">
+    <div class="container">
+        <div class="section-header reveal">
+            <span class="section-eyebrow">Capabilities</span>
+            <h2>Everything you need to protect your event</h2>
+            <p class="lead">A complete security stack — from planning to post-event reporting.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4 reveal">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+                    <h3>Event Security</h3>
+                    <p>Professional personnel for concerts, conferences, weddings and corporate events — vetted and matched to your needs.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4 reveal">
+                <div class="feature-card amber">
+                    <div class="feature-icon"><i class="bi bi-people"></i></div>
+                    <h3>Crowd Management</h3>
+                    <p>Expert crowd control teams to ensure safety, smooth entry and an orderly event flow — from doors open to close.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4 reveal">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-clipboard-check"></i></div>
+                    <h3>Risk Assessment</h3>
+                    <p>Comprehensive evaluation and mitigation strategies — anti-incident planning tailored to each venue and crowd size.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     STATS
+     ============================================================ -->
+<section class="section-tight">
+    <div class="container">
+        <div class="stat-row reveal">
+            <div class="stat-item">
+                <div class="stat-value" data-count="{{ total_guards }}">{{ total_guards }}</div>
+                <div class="stat-label">Security personnel</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" data-count="{{ total_events }}">{{ total_events }}</div>
+                <div class="stat-label">Events secured</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" data-count="{{ total_registrars }}">{{ total_registrars }}</div>
+                <div class="stat-label">Active organizers</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">4.9</div>
+                <div class="stat-label">Client rating</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     REVIEWS — MARQUEE WALL
+     ============================================================ -->
+<section class="reviews-section">
+    <div class="container">
+        <div class="section-header reveal">
+            <span class="section-eyebrow">Testimonials</span>
+            <h2>Trusted by event organizers</h2>
+            <p class="lead">Real feedback from teams who ran safe, successful events with EventSecure.</p>
+        </div>
+    </div>
+
+    {% if latest_reviews %}
+
+        {% if latest_reviews|length >= 4 %}
+        <!-- Two rows (even / odd split), opposite directions -->
+
+        <!-- Row 1: forward -->
+        <div class="reviews-marquee reveal">
+            <div class="marquee-track" data-marquee>
+                {% for review in latest_reviews %}
+                    {% if forloop.counter0|divisibleby:2 %}
+                    <article class="marquee-card">
+                        <div class="marquee-card-head">
+                            <span class="marquee-card-stars">
+                                {% for _ in "12345"|make_list %}
+                                    {% if forloop.counter <= review.rating %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+                            <span class="marquee-card-rating">{{ review.rating }}/5</span>
+                        </div>
+                        <p class="marquee-card-quote">"{{ review.message|truncatewords:22 }}"</p>
+                        <div class="marquee-card-author">
+                            <span class="marquee-card-avatar">
+                                {{ review.registrar.username|slice:":1"|upper }}
+                            </span>
+                            <div class="marquee-card-author-text">
+                                <div class="marquee-card-name">{{ review.registrar.username }}</div>
+                                <div class="marquee-card-meta">
+                                    <span>{{ review.event.name }}</span>
+                                    <span class="sep">·</span>
+                                    <span>{{ review.created_at|date:"M d, Y" }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Row 2: reverse -->
+        <div class="reviews-marquee reveal">
+            <div class="marquee-track reverse" data-marquee>
+                {% for review in latest_reviews %}
+                    {% if not forloop.counter0|divisibleby:2 %}
+                    <article class="marquee-card">
+                        <div class="marquee-card-head">
+                            <span class="marquee-card-stars">
+                                {% for _ in "12345"|make_list %}
+                                    {% if forloop.counter <= review.rating %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+                            <span class="marquee-card-rating">{{ review.rating }}/5</span>
+                        </div>
+                        <p class="marquee-card-quote">"{{ review.message|truncatewords:22 }}"</p>
+                        <div class="marquee-card-author">
+                            <span class="marquee-card-avatar">
+                                {{ review.registrar.username|slice:":1"|upper }}
+                            </span>
+                            <div class="marquee-card-author-text">
+                                <div class="marquee-card-name">{{ review.registrar.username }}</div>
+                                <div class="marquee-card-meta">
+                                    <span>{{ review.event.name }}</span>
+                                    <span class="sep">·</span>
+                                    <span>{{ review.created_at|date:"M d, Y" }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        {% else %}
+        <!-- Single row (few reviews) -->
+        <div class="reviews-marquee reveal">
+            <div class="marquee-track" data-marquee>
+                {% for review in latest_reviews %}
+                <article class="marquee-card">
+                    <div class="marquee-card-head">
+                        <span class="marquee-card-stars">
+                            {% for _ in "12345"|make_list %}
+                                {% if forloop.counter <= review.rating %}
+                                    <i class="bi bi-star-fill"></i>
+                                {% else %}
+                                    <i class="bi bi-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </span>
+                        <span class="marquee-card-rating">{{ review.rating }}/5</span>
+                    </div>
+                    <p class="marquee-card-quote">"{{ review.message|truncatewords:22 }}"</p>
+                    <div class="marquee-card-author">
+                        <span class="marquee-card-avatar">
+                            {{ review.registrar.username|slice:":1"|upper }}
+                        </span>
+                        <div class="marquee-card-author-text">
+                            <div class="marquee-card-name">{{ review.registrar.username }}</div>
+                            <div class="marquee-card-meta">
+                                <span>{{ review.event.name }}</span>
+                                <span class="sep">·</span>
+                                <span>{{ review.created_at|date:"M d, Y" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- CTA below -->
+        <div class="container">
+            <div class="reviews-marquee-cta reveal">
+                <a href="{% url 'review_list' %}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-chat-square-quote"></i>
+                    See all reviews
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+    {% else %}
+
+        <!-- Empty state -->
+        <div class="container">
+            <div class="empty-state reveal">
+                <i class="bi bi-chat-square-quote"></i>
+                <h5>No reviews yet</h5>
+                <p>Be the first to share your experience with EventSecure.</p>
+            </div>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
+
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    /* MARQUEE SETUP */
+    document.querySelectorAll('[data-marquee]').forEach(track => {
+        const originalHTML = track.innerHTML;
+        if (!originalHTML.trim()) return;
+
+        const container  = track.parentElement;
+        const singleSetW = track.scrollWidth;
+        const containerW = container.clientWidth;
+        if (!singleSetW || !containerW) return;
+
+        let copies = 2;
+        while ((singleSetW * copies) < (containerW * 2)) copies++;
+        if (copies % 2 !== 0) copies++;
+
+        track.innerHTML = originalHTML.repeat(copies);
+
+        const totalW = track.scrollWidth;
+        const speed  = 55;
+        const dur    = (totalW / 2) / speed;
+        track.style.animationDuration = dur + 's';
+        track.classList.add('is-ready');
+    });
+
+    /* ANIMATED STAT COUNTERS */
+    const counters = document.querySelectorAll('.stat-value[data-count]');
+    if ('IntersectionObserver' in window && counters.length) {
+        const countObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                const el = entry.target;
+                const target = parseInt(el.dataset.count, 10) || 0;
+                const duration = 1200;
+                const start = performance.now();
+
+                function tick(now) {
+                    const progress = Math.min((now - start) / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    el.textContent = Math.floor(eased * target).toLocaleString();
+                    if (progress < 1) requestAnimationFrame(tick);
+                    else el.textContent = target.toLocaleString();
+                }
+                requestAnimationFrame(tick);
+                observer.unobserve(el);
+            });
+        }, { threshold: 0.4 });
+
+        counters.forEach(el => countObserver.observe(el));
+    }
+
+});
+</script>
+{% endblock %}

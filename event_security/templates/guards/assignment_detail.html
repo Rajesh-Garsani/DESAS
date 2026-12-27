@@ -1,0 +1,505 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+/* ============================================================
+   Assignment Detail — Self-contained Pro UI
+   ============================================================ */
+.ad-page {
+    padding: 2.5rem 0 5rem;
+    background: var(--paper);
+}
+
+.ad-card {
+    background: #fff;
+    border: 1px solid rgba(11, 18, 32, 0.07);
+    border-radius: 24px;
+    box-shadow: 0 4px 12px rgba(11, 18, 32, 0.04), 0 20px 48px rgba(11, 18, 32, 0.08);
+    overflow: hidden;
+}
+
+/* ---------- Hero Banner ---------- */
+.ad-hero {
+    position: relative;
+    padding: 2.5rem 2.5rem 2.25rem;
+    background: linear-gradient(135deg, #0b1220 0%, #111a2e 55%, #16233b 100%);
+    color: #fff;
+    overflow: hidden;
+}
+
+.ad-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.28), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.18), transparent 45%);
+    pointer-events: none;
+}
+
+.ad-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+    pointer-events: none;
+}
+
+.ad-hero > * { position: relative; z-index: 2; }
+
+.ad-hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+}
+
+.ad-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #34d399;
+    margin-bottom: 0.5rem;
+}
+
+.ad-title {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(1.65rem, 3vw, 2.3rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #fff;
+    margin: 0;
+    line-height: 1.15;
+}
+
+.ad-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    backdrop-filter: blur(8px);
+    white-space: nowrap;
+}
+
+.ad-status-pill::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.ad-status-pill.assigned { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.38); }
+.ad-status-pill.approved { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.38); }
+.ad-status-pill.pending  { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.38); }
+.ad-status-pill.rejected { background: rgba(239, 68, 68, 0.18);  color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.38); }
+.ad-status-pill.default  { background: rgba(255,255,255,0.12);   color: rgba(255,255,255,0.85); border: 1px solid rgba(255,255,255,0.22); }
+
+.ad-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.ad-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, 0.88);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 0.45rem 0.95rem;
+    border-radius: 12px;
+    backdrop-filter: blur(8px);
+}
+
+.ad-meta-chip i { color: #34d399; font-size: 0.88rem; }
+
+/* ---------- Body ---------- */
+.ad-body { padding: 2.25rem 2.5rem 2.5rem; }
+
+.ad-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.ad-panel {
+    background: var(--paper);
+    border: 1px solid rgba(11, 18, 32, 0.06);
+    border-radius: 18px;
+    padding: 1.65rem;
+}
+
+.ad-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--slate-500);
+    margin: 0 0 1.25rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--slate-200);
+}
+
+.ad-panel-title i {
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: var(--emerald-50);
+    color: var(--emerald-600);
+    font-size: 0.9rem;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+/* Info Rows */
+.ad-info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.ad-info-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1rem;
+    background: #fff;
+    border: 1px solid rgba(11, 18, 32, 0.05);
+    border-radius: 12px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.ad-info-item:hover {
+    border-color: rgba(16, 185, 129, 0.25);
+    transform: translateY(-1px);
+}
+
+.ad-info-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--emerald-50);
+    color: var(--emerald-600);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.ad-info-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.ad-info-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--slate-500);
+    margin-bottom: 0.1rem;
+}
+
+.ad-info-value {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink-900);
+    word-break: break-word;
+}
+
+/* Duty Checklist Panel */
+.ad-checklist {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.ad-checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--ink-700);
+    line-height: 1.45;
+}
+
+.ad-check-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--emerald-50);
+    color: var(--emerald-600);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+}
+
+.ad-note-box {
+    margin-top: 1.25rem;
+    padding: 0.95rem 1.05rem;
+    border-radius: 12px;
+    background: rgba(16, 185, 129, 0.06);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    font-size: 0.84rem;
+    color: #065f46;
+    display: flex;
+    gap: 0.65rem;
+    align-items: flex-start;
+    line-height: 1.5;
+}
+
+.ad-note-box i {
+    font-size: 1rem;
+    color: var(--emerald-600);
+    margin-top: 0.05rem;
+    flex-shrink: 0;
+}
+
+/* ---------- Footer Actions ---------- */
+.ad-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--slate-200);
+}
+
+.ad-footer-left,
+.ad-footer-right {
+    display: flex;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 767px) {
+    .ad-hero { padding: 1.75rem 1.25rem 1.5rem; }
+    .ad-body { padding: 1.35rem 1.25rem 1.75rem; }
+    .ad-grid { grid-template-columns: 1fr; gap: 1rem; }
+    .ad-panel { padding: 1.2rem; }
+    .ad-footer { flex-direction: column; align-items: stretch; }
+    .ad-footer-left,
+    .ad-footer-right { width: 100%; }
+    .ad-footer-left .btn,
+    .ad-footer-right .btn { flex: 1; justify-content: center; }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="ad-page">
+    <div class="container">
+
+        <!-- Page Heading -->
+        <div class="page-head reveal">
+            <div>
+                <h2>Assignment Details</h2>
+                <p class="subtitle">Overview of your assigned duty and on-site instructions</p>
+            </div>
+            <a href="{% url 'assignments' %}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i> All Assignments
+            </a>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+
+                <div class="ad-card reveal">
+
+                    <!-- ============ HERO BANNER ============ -->
+                    <div class="ad-hero">
+                        <div class="ad-hero-top">
+                            <div>
+                                <div class="ad-eyebrow">
+                                    <i class="bi bi-shield-check"></i>
+                                    Active Duty Assignment
+                                </div>
+                                <h1 class="ad-title">{{ assignment.event.name }}</h1>
+                            </div>
+
+                            <span class="ad-status-pill
+                                {% if assignment.event.status == 'assigned' %}assigned
+                                {% elif assignment.event.status == 'approved' %}approved
+                                {% elif assignment.event.status == 'pending' %}pending
+                                {% elif assignment.event.status == 'rejected' %}rejected
+                                {% else %}default{% endif %}">
+                                {{ assignment.event.get_status_display }}
+                            </span>
+                        </div>
+
+                        <div class="ad-meta-row">
+                            <span class="ad-meta-chip">
+                                <i class="bi bi-calendar-event"></i>
+                                {{ assignment.event.datetime }}
+                            </span>
+                            <span class="ad-meta-chip">
+                                <i class="bi bi-geo-alt"></i>
+                                {{ assignment.event.location }}
+                            </span>
+                            {% if assignment.event.get_event_type_display %}
+                            <span class="ad-meta-chip">
+                                <i class="bi bi-tag"></i>
+                                {{ assignment.event.get_event_type_display }}
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- ============ BODY ============ -->
+                    <div class="ad-body">
+                        <div class="ad-grid">
+
+                            <!-- Left: Event Information -->
+                            <div class="ad-panel">
+                                <h3 class="ad-panel-title">
+                                    <i class="bi bi-info-circle"></i>
+                                    Event Information
+                                </h3>
+
+                                <div class="ad-info-list">
+                                    <div class="ad-info-item">
+                                        <span class="ad-info-icon"><i class="bi bi-calendar2-event"></i></span>
+                                        <div class="ad-info-text">
+                                            <span class="ad-info-label">Event</span>
+                                            <span class="ad-info-value">{{ assignment.event.name }}</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="ad-info-item">
+                                        <span class="ad-info-icon"><i class="bi bi-clock"></i></span>
+                                        <div class="ad-info-text">
+                                            <span class="ad-info-label">Date &amp; Time</span>
+                                            <span class="ad-info-value">{{ assignment.event.datetime }}</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="ad-info-item">
+                                        <span class="ad-info-icon"><i class="bi bi-geo-alt"></i></span>
+                                        <div class="ad-info-text">
+                                            <span class="ad-info-label">Location</span>
+                                            <span class="ad-info-value">{{ assignment.event.location }}</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="ad-info-item">
+                                        <span class="ad-info-icon"><i class="bi bi-patch-check"></i></span>
+                                        <div class="ad-info-text">
+                                            <span class="ad-info-label">Status</span>
+                                            <span class="ad-info-value">
+                                                <span class="status-badge
+                                                    {% if assignment.event.status == 'assigned' %}assigned
+                                                    {% elif assignment.event.status == 'approved' %}approved
+                                                    {% elif assignment.event.status == 'pending' %}pending
+                                                    {% elif assignment.event.status == 'rejected' %}rejected
+                                                    {% else %}default{% endif %}">
+                                                    {{ assignment.event.get_status_display }}
+                                                </span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right: On-Site Duty Checklist -->
+                            <div class="ad-panel">
+                                <h3 class="ad-panel-title">
+                                    <i class="bi bi-clipboard-check"></i>
+                                    Duty Guidelines
+                                </h3>
+
+                                <ul class="ad-checklist">
+                                    <li>
+                                        <span class="ad-check-icon"><i class="bi bi-check-lg"></i></span>
+                                        <span>Report to the event location at least <strong>45 minutes early</strong> in uniform with your ID card.</span>
+                                    </li>
+                                    <li>
+                                        <span class="ad-check-icon"><i class="bi bi-check-lg"></i></span>
+                                        <span>Coordinate with the on-site event registrar and head of security upon arrival.</span>
+                                    </li>
+                                    <li>
+                                        <span class="ad-check-icon"><i class="bi bi-check-lg"></i></span>
+                                        <span>Monitor assigned entry gates, crowd flow, and VIP zones throughout the event.</span>
+                                    </li>
+                                    <li>
+                                        <span class="ad-check-icon"><i class="bi bi-check-lg"></i></span>
+                                        <span>Submit your completion notes here once the event concludes safely.</span>
+                                    </li>
+                                </ul>
+
+                                <div class="ad-note-box">
+                                    <i class="bi bi-shield-exclamation"></i>
+                                    <div>
+                                        If you cannot attend this duty, use the <strong>Reject</strong> option on your dashboard promptly so an admin can reassign another guard.
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div><!-- /.ad-grid -->
+
+                        <!-- Footer Actions -->
+                        <div class="ad-footer">
+                            <div class="ad-footer-left">
+                                <a href="{% url 'assignments' %}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left"></i> Back to Assignments
+                                </a>
+                                <a href="{% url 'guard_dashboard' %}" class="btn btn-ghost">
+                                    <i class="bi bi-grid"></i> Dashboard
+                                </a>
+                            </div>
+
+                            <div class="ad-footer-right">
+                                <a href="{% url 'reject_assignment' assignment.id %}" class="btn btn-outline-danger">
+                                    <i class="bi bi-x-circle"></i> Reject Duty
+                                </a>
+                                <a href="{% url 'complete_assignment' assignment.id %}" class="btn btn-success">
+                                    <i class="bi bi-check-circle"></i> Mark Complete
+                                </a>
+                            </div>
+                        </div>
+
+                    </div><!-- /.ad-body -->
+                </div><!-- /.ad-card -->
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

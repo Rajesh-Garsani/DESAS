@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load custom_filters %}
+
+{% block content %}
+<div class="container my-5">
+
+    <div class="page-head">
+        <div>
+            <h2>Your events</h2>
+            <p class="subtitle">Track the status of every event you've created</p>
+        </div>
+        <a href="{% url 'add_event' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> New event
+        </a>
+    </div>
+
+    {% if events %}
+    <div class="table-card reveal">
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Type</th>
+                        <th>Date &amp; time</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Guards</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in events %}
+                    <tr>
+                        <td><strong>{{ event.name }}</strong></td>
+                        <td>{{ event.get_event_type_display }}</td>
+                        <td style="white-space:nowrap;">{{ event.datetime }}</td>
+                        <td>
+                            <i class="bi bi-geo-alt me-1 text-muted"></i>
+                            {{ event.location }}
+                        </td>
+                        <td>
+                            <span class="status-badge
+                                {% if event.status == 'pending' %}pending
+                                {% elif event.status == 'approved' %}approved
+                                {% elif event.status == 'rejected' %}rejected
+                                {% elif event.status == 'assigned' %}assigned
+                                {% else %}default{% endif %}">
+                                {{ event.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% with event_assignments|get_item:event.id as guards %}
+                                {% if guards %}
+                                    <span class="badge" style="background:var(--emerald-50);color:var(--emerald-600);font-weight:600;">
+                                        {{ guards|length }} assigned
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted small">—</span>
+                                {% endif %}
+                            {% endwith %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'event_detail' event.id %}"
+                               class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state reveal">
+        <i class="bi bi-calendar-x"></i>
+        <h5>No events yet</h5>
+        <p>You haven't created any events. Get started by adding your first one.</p>
+        <a href="{% url 'add_event' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Create your first event
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,173 @@
+<!doctype html>
+{# templates/events/event_pdf.html #}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ event.name }} - Details</title>
+  <style>
+    @page { margin: 22mm 16mm; }
+
+    body {
+      font-family: DejaVu Sans, Helvetica, Arial, sans-serif;
+      font-size: 11.5px;
+      color: #1e293b;
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    /* ---------- Header ---------- */
+    .header {
+      text-align: center;
+      padding-bottom: 16px;
+      border-bottom: 3px solid #4f46e5;
+      margin-bottom: 22px;
+    }
+    .header .brand {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #4f46e5;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    h1 { margin: 0; font-size: 22px; font-weight: 800; color: #0f172a; letter-spacing: -0.3px; }
+    .meta { margin-top: 6px; font-size: 10.5px; color: #64748b; }
+
+    /* ---------- Sections ---------- */
+    .section { margin-top: 22px; page-break-inside: avoid; }
+    .section h3 {
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #4f46e5;
+      margin: 0 0 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    /* ---------- Tables ---------- */
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 7px 10px; text-align: left; font-size: 11px; }
+    th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 9.5px;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    td { border-bottom: 1px solid #e2e8f0; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Key/value tables */
+    .kv-table th { width: 40%; background: transparent; color: #64748b; text-transform: none; letter-spacing: 0; font-size: 10.5px; font-weight: 600; border-bottom: 1px dashed #e2e8f0; }
+    .kv-table td { color: #0f172a; font-weight: 600; border-bottom: 1px dashed #e2e8f0; }
+
+    /* ---------- Status pill ---------- */
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    .small { font-size: 10px; color: #64748b; }
+
+    /* ---------- Footer ---------- */
+    .footer {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 10px;
+      color: #64748b;
+    }
+    .signature-line {
+      display: inline-block;
+      width: 160px;
+      border-top: 1px solid #94a3b8;
+      margin-top: 22px;
+      padding-top: 4px;
+      font-size: 9.5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============ Header ============ -->
+  <div class="header">
+    <div class="brand">EventSecure</div>
+    <h1>{{ event.name }}</h1>
+    <div class="meta">Generated: {{ now|date:"Y-m-d H:i" }}</div>
+  </div>
+
+  <!-- ============ Event Details ============ -->
+  <div class="section">
+    <h3>Event Details</h3>
+    <table class="kv-table">
+      <tr><th>Type</th><td>{{ event.get_event_type_display }}</td></tr>
+      <tr><th>Date &amp; Time</th><td>{{ event.datetime }}</td></tr>
+      <tr><th>Location</th><td>{{ event.location }}</td></tr>
+      <tr><th>Expected Crowd Size</th><td>{{ event.crowd_size }}</td></tr>
+      <tr><th>Status</th><td><span class="pill">{{ event.get_status_display }}</span></td></tr>
+      <tr><th>Registrar</th><td>{{ event.registrar.username }} &lt;{{ event.registrar.email }}&gt;</td></tr>
+    </table>
+  </div>
+
+  <!-- ============ Security Requirements ============ -->
+  <div class="section">
+    <h3>Security Requirements</h3>
+    <table class="kv-table">
+      <tr><th>Police Officers</th><td>{{ event.police_count }}</td></tr>
+      <tr><th>Commandos</th><td>{{ event.commando_count }}</td></tr>
+      <tr><th>Security Guards</th><td>{{ event.security_guard_count }}</td></tr>
+      <tr><th>Total Requested</th><td>{{ event.total_guards_requested }}</td></tr>
+    </table>
+  </div>
+
+  <!-- ============ Assigned Personnel ============ -->
+  <div class="section">
+    <h3>Assigned Security Personnel</h3>
+    {% if guards %}
+    <table>
+      <thead>
+        <tr><th style="width:48px;">#</th><th>Name</th><th>Type</th></tr>
+      </thead>
+      <tbody>
+        {% for g in guards %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ g.get_full_name|default:g.username }}</td>
+          <td>
+            {% if g.guard_profile %}{{ g.guard_profile.get_guard_type_display }}{% else %}-{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="small">No guards assigned.</p>
+    {% endif %}
+  </div>
+
+  <!-- ============ Footer ============ -->
+  <div class="footer">
+    <div>
+      <div>Generated by <strong>EventSecure</strong></div>
+      <div class="signature-line">Signature</div>
+    </div>
+    <div style="text-align:right;">
+      <div>Document ID: EVT-{{ event.id }}</div>
+      <div>{{ now|date:"Y-m-d" }}</div>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container my-5">
+
+    <div class="page-title-row">
+        <div>
+            <h2>Manage Events</h2>
+            <p class="subtitle">Review, approve, and assign security to incoming events</p>
+        </div>
+    </div>
+
+    {% if events %}
+    <div class="table-card reveal">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Event Name</th>
+                        <th>Registrar</th>
+                        <th>Date &amp; Time</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in events %}
+                    <tr>
+                        <td><strong>{{ event.name }}</strong></td>
+                        <td>
+                            <i class="bi bi-person-circle me-2 text-primary"></i>
+                            {{ event.registrar.username }}
+                        </td>
+                        <td>{{ event.datetime }}</td>
+                        <td>{{ event.location }}</td>
+                        <td>
+                            <span class="status-badge
+                                {% if event.status == 'pending' %}pending
+                                {% elif event.status == 'approved' %}approved
+                                {% elif event.status == 'rejected' %}rejected
+                                {% elif event.status == 'assigned' %}assigned
+                                {% else %}default{% endif %}">
+                                {{ event.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="action-group justify-content-end">
+                                <a href="{% url 'event_detail' event.id %}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye me-1"></i> View
+                                </a>
+                                {% if event.status == 'pending' %}
+                                    <a href="{% url 'approve_event' event.id %}"
+                                       class="btn btn-sm btn-success">
+                                        <i class="bi bi-check-circle me-1"></i> Approve
+                                    </a>
+                                    <a href="{% url 'reject_event' event.id %}"
+                                       class="btn btn-sm btn-danger">
+                                        <i class="bi bi-x-circle me-1"></i> Reject
+                                    </a>
+                                {% elif event.status == 'approved' %}
+                                    <a href="{% url 'assign_duty' %}"
+                                       class="btn btn-sm btn-info">
+                                        <i class="bi bi-person-check me-1"></i> Assign
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state reveal">
+        <i class="bi bi-inbox"></i>
+        <h5>No events found</h5>
+        <p class="mb-0">There are currently no events to manage. New registrations will appear here.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

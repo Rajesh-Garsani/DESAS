@@ -1,0 +1,854 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+/* ============================================================
+   Add Event Page — Scoped Premium UI
+   ============================================================ */
+.ae-page {
+    padding-bottom: 5rem;
+    background: var(--paper, #f8fafc);
+}
+
+/* ---------- Hero Header ---------- */
+.ae-hero {
+    position: relative;
+    padding: 3.5rem 0 3.25rem;
+    background: linear-gradient(135deg, #0b1220 0%, #111a2e 55%, #16233b 100%);
+    color: #fff;
+    overflow: hidden;
+    margin-bottom: 3rem;
+}
+
+.ae-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 18% 25%, rgba(16, 185, 129, 0.25), transparent 45%),
+        radial-gradient(circle at 82% 75%, rgba(245, 158, 11, 0.16), transparent 45%);
+    pointer-events: none;
+}
+
+.ae-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at center, black 25%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 25%, transparent 80%);
+    pointer-events: none;
+}
+
+.ae-hero > .container { position: relative; z-index: 2; }
+
+.ae-hero-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.ae-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    margin-bottom: 0.85rem;
+}
+
+.ae-hero h1 {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(1.75rem, 3.6vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.12;
+    color: #fff;
+    margin: 0 0 0.55rem;
+}
+
+.ae-hero h1 .accent {
+    background: linear-gradient(135deg, #34d399 0%, #10b981 55%, #fbbf24 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.ae-hero p {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.96rem;
+    margin: 0;
+    max-width: 540px;
+}
+
+.ae-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 0.55rem 1rem;
+    border-radius: 12px;
+    backdrop-filter: blur(8px);
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.ae-back-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+/* ---------- Cards ---------- */
+.ae-card {
+    background: #fff;
+    border: 1px solid rgba(11, 18, 32, 0.07);
+    border-radius: 22px;
+    box-shadow: 0 4px 12px rgba(11, 18, 32, 0.04), 0 16px 40px rgba(11, 18, 32, 0.06);
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+}
+
+.ae-card-head {
+    padding: 1.35rem 1.75rem;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+}
+
+.ae-card-head-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #ecfdf5;
+    color: #059669;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+}
+
+.ae-card-head.amber .ae-card-head-icon {
+    background: #fffbeb;
+    color: #d97706;
+}
+
+.ae-card-head h2 {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: #0b1220;
+    margin: 0 0 0.15rem;
+}
+
+.ae-card-head p {
+    font-size: 0.82rem;
+    color: #64748b;
+    margin: 0;
+}
+
+.ae-card-body {
+    padding: 1.65rem 1.75rem 1.75rem;
+}
+
+/* ---------- Crispy / Form Controls ---------- */
+.ae-card-body .form-group,
+.ae-card-body .mb-3 {
+    margin-bottom: 1.15rem !important;
+}
+
+.ae-card-body label {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 0.4rem;
+}
+
+.ae-card-body .form-control,
+.ae-card-body .form-select,
+.ae-card-body select,
+.ae-card-body input[type="text"],
+.ae-card-body input[type="number"],
+.ae-card-body input[type="datetime-local"],
+.ae-card-body textarea {
+    width: 100%;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.94rem;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    background-color: #fff;
+    color: #0b1220;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ae-card-body .form-control:hover,
+.ae-card-body .form-select:hover {
+    border-color: #cbd5e1;
+}
+
+.ae-card-body .form-control:focus,
+.ae-card-body .form-select:focus,
+.ae-card-body select:focus,
+.ae-card-body input:focus,
+.ae-card-body textarea:focus {
+    outline: none;
+    border-color: #10b981;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+}
+
+.ae-card-body .form-text,
+.ae-card-body .helptext {
+    font-size: 0.78rem;
+    color: #64748b;
+    margin-top: 0.35rem;
+}
+
+.ae-card-body .errorlist {
+    list-style: none;
+    padding: 0;
+    margin: 0.35rem 0 0;
+    font-size: 0.8rem;
+    color: #dc2626;
+}
+
+/* ---------- 2x2 Requirement Grid ---------- */
+.ae-req-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.ae-req-field {
+    background: #f8fafc;
+    border: 1px solid rgba(11, 18, 32, 0.06);
+    border-radius: 14px;
+    padding: 0.95rem 1rem 1rem;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.ae-req-field:focus-within {
+    background: #fff;
+    border-color: rgba(16, 185, 129, 0.45);
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.08);
+}
+
+.ae-req-field.flash {
+    background: rgba(16, 185, 129, 0.08);
+    border-color: #10b981;
+}
+
+.ae-req-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+}
+
+.ae-req-label-row label {
+    margin: 0 !important;
+    font-size: 0.8rem !important;
+    font-weight: 600;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.ae-req-label-row label i {
+    color: #059669;
+}
+
+.ae-req-input {
+    width: 100%;
+    font-family: 'Sora', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #0b1220;
+    padding: 0.45rem 0.65rem;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    background: #fff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ae-req-input:focus {
+    outline: none;
+    border-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+}
+
+/* ---------- Submit Actions (Left Bottom) ---------- */
+.ae-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+}
+
+.ae-submit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.96rem;
+    padding: 0.85rem 1.75rem;
+    border-radius: 14px;
+    border: none;
+    color: #fff;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    box-shadow: 0 10px 28px rgba(16, 185, 129, 0.3);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    cursor: pointer;
+}
+
+.ae-submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 36px rgba(16, 185, 129, 0.42);
+    filter: brightness(1.04);
+    color: #fff;
+}
+
+/* ---------- Right Sidebar: Live Deployment Preview ---------- */
+.ae-side-sticky {
+    position: sticky;
+    top: 90px;
+}
+
+.ae-preview-card {
+    background: linear-gradient(155deg, #0b1220 0%, #111a2e 55%, #16233b 100%);
+    border-radius: 22px;
+    padding: 1.65rem;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(11, 18, 32, 0.18);
+    margin-bottom: 1.25rem;
+}
+
+.ae-preview-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.22), transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(245, 158, 11, 0.14), transparent 45%);
+    pointer-events: none;
+}
+
+.ae-preview-card > * { position: relative; z-index: 2; }
+
+.ae-preview-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.ae-preview-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #34d399;
+    margin: 0;
+}
+
+.ae-tier-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.28rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #fff;
+}
+
+.ae-crowd-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 1rem 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.15rem;
+}
+
+.ae-crowd-box-lbl {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.65);
+    margin-bottom: 0.15rem;
+}
+
+.ae-crowd-box-val {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+}
+
+.ae-preview-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1.15rem;
+}
+
+.ae-preview-tile {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 0.85rem 0.9rem;
+}
+
+.ae-preview-tile-icon {
+    color: #34d399;
+    font-size: 0.92rem;
+    margin-bottom: 0.35rem;
+}
+
+.ae-preview-tile-val {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.1;
+}
+
+.ae-preview-tile-lbl {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.62);
+    margin-top: 0.15rem;
+}
+
+.ae-preview-total {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(16, 185, 129, 0.08));
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 16px;
+    padding: 1rem 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ae-preview-total-lbl {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.ae-preview-total-val {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #34d399;
+    line-height: 1;
+}
+
+.ae-tip-card {
+    background: #fff;
+    border: 1px solid rgba(11, 18, 32, 0.07);
+    border-radius: 18px;
+    padding: 1.15rem 1.25rem;
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    font-size: 0.84rem;
+    color: #64748b;
+    line-height: 1.55;
+    box-shadow: 0 2px 8px rgba(11, 18, 32, 0.04);
+}
+
+.ae-tip-card i {
+    color: #f59e0b;
+    font-size: 1.05rem;
+    margin-top: 0.05rem;
+    flex-shrink: 0;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 991px) {
+    .ae-hero { padding: 2.5rem 0; margin-bottom: 2rem; }
+    .ae-side-sticky { position: static; }
+}
+
+@media (max-width: 575px) {
+    .ae-card-head { padding: 1.15rem 1.25rem; }
+    .ae-card-body { padding: 1.25rem; }
+    .ae-req-grid { grid-template-columns: 1fr; }
+    .ae-actions { flex-direction: column; align-items: stretch; }
+    .ae-submit-btn { width: 100%; }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="ae-page">
+
+    <!-- ============ HERO ============ -->
+    <section class="ae-hero">
+        <div class="container">
+            <div class="ae-hero-row">
+                <div>
+                    <span class="ae-eyebrow">
+                        <i class="bi bi-calendar-plus-fill"></i>
+                        Event Registration
+                    </span>
+                    <h1>
+                        Add New <span class="accent">Event</span>
+                    </h1>
+                    <p>
+                        Provide event logistics and expected crowd size — security personnel
+                        requirements calculate automatically.
+                    </p>
+                </div>
+
+                <a href="{% url 'dashboard' %}" class="ae-back-btn">
+                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <div class="container">
+        <form method="post" novalidate id="addEventForm">
+            {% csrf_token %}
+            {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+
+            <div class="row g-4">
+
+                <!-- ============ LEFT: FORM SECTIONS ============ -->
+                <div class="col-lg-7 col-xl-8">
+
+                    <!-- Non-field errors if any -->
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger mb-3">
+                        <i class="bi bi-exclamation-octagon-fill"></i>
+                        <div>{{ form.non_field_errors }}</div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Card 1: Event Basics -->
+                    <div class="ae-card">
+                        <div class="ae-card-head">
+                            <span class="ae-card-head-icon">
+                                <i class="bi bi-calendar2-event"></i>
+                            </span>
+                            <div>
+                                <h2>Event Details</h2>
+                                <p>Name, category, schedule, and venue location</p>
+                            </div>
+                        </div>
+
+                        <div class="ae-card-body">
+                            {{ form.name|as_crispy_field }}
+                            {{ form.event_type|as_crispy_field }}
+                            {{ form.datetime|as_crispy_field }}
+                            {{ form.location|as_crispy_field }}
+
+                            {# Render any extra fields not in the known list #}
+                            {% for field in form.visible_fields %}
+                                {% if field.name != 'name' and field.name != 'event_type' and field.name != 'datetime' and field.name != 'location' and field.name != 'crowd_size' and field.name != 'police_count' and field.name != 'commando_count' and field.name != 'security_guard_count' %}
+                                    {{ field|as_crispy_field }}
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Crowd & Security Deployment -->
+                    <div class="ae-card">
+                        <div class="ae-card-head amber">
+                            <span class="ae-card-head-icon">
+                                <i class="bi bi-shield-check"></i>
+                            </span>
+                            <div>
+                                <h2>Crowd &amp; Security Requirements</h2>
+                                <p>Enter expected crowd size to auto-fill recommended personnel counts</p>
+                            </div>
+                        </div>
+
+                        <div class="ae-card-body">
+                            <div class="ae-req-grid">
+
+                                <!-- Crowd Size -->
+                                <div class="ae-req-field" style="grid-column: 1 / -1;">
+                                    <div class="ae-req-label-row">
+                                        <label for="id_crowd_size">
+                                            <i class="bi bi-people-fill"></i>
+                                            Expected Crowd Size *
+                                        </label>
+                                        <span class="text-muted small">Auto-calculates below</span>
+                                    </div>
+                                    <input type="number"
+                                           name="crowd_size"
+                                           id="id_crowd_size"
+                                           class="ae-req-input"
+                                           min="0"
+                                           placeholder="e.g. 500"
+                                           value="{{ form.crowd_size.value|default_if_none:'' }}"
+                                           required>
+                                    {% if form.crowd_size.errors %}
+                                    <div class="text-danger small mt-1">{{ form.crowd_size.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Police Officers -->
+                                <div class="ae-req-field" id="wrap_police_count">
+                                    <div class="ae-req-label-row">
+                                        <label for="id_police_count">
+                                            <i class="bi bi-person-badge"></i>
+                                            Police Officers *
+                                        </label>
+                                    </div>
+                                    <input type="number"
+                                           name="police_count"
+                                           id="id_police_count"
+                                           class="ae-req-input"
+                                           min="0"
+                                           value="{{ form.police_count.value|default_if_none:'0' }}"
+                                           required>
+                                    {% if form.police_count.errors %}
+                                    <div class="text-danger small mt-1">{{ form.police_count.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Commandos -->
+                                <div class="ae-req-field" id="wrap_commando_count">
+                                    <div class="ae-req-label-row">
+                                        <label for="id_commando_count">
+                                            <i class="bi bi-shield-shaded"></i>
+                                            Commandos *
+                                        </label>
+                                    </div>
+                                    <input type="number"
+                                           name="commando_count"
+                                           id="id_commando_count"
+                                           class="ae-req-input"
+                                           min="0"
+                                           value="{{ form.commando_count.value|default_if_none:'0' }}"
+                                           required>
+                                    {% if form.commando_count.errors %}
+                                    <div class="text-danger small mt-1">{{ form.commando_count.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Security Guards -->
+                                <div class="ae-req-field" id="wrap_security_guard_count" style="grid-column: 1 / -1;">
+                                    <div class="ae-req-label-row">
+                                        <label for="id_security_guard_count">
+                                            <i class="bi bi-person-check"></i>
+                                            Security Guards *
+                                        </label>
+                                    </div>
+                                    <input type="number"
+                                           name="security_guard_count"
+                                           id="id_security_guard_count"
+                                           class="ae-req-input"
+                                           min="0"
+                                           value="{{ form.security_guard_count.value|default_if_none:'0' }}"
+                                           required>
+                                    {% if form.security_guard_count.errors %}
+                                    <div class="text-danger small mt-1">{{ form.security_guard_count.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                            </div><!-- /.ae-req-grid -->
+
+                            <!-- Actions -->
+                            <div class="ae-actions mt-4">
+                                <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-x-lg me-1"></i> Cancel
+                                </a>
+                                <button type="submit" class="ae-submit-btn">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Submit Event
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ============ RIGHT: LIVE PREVIEW SIDEBAR ============ -->
+                <div class="col-lg-5 col-xl-4">
+                    <div class="ae-side-sticky">
+
+                        <div class="ae-preview-card">
+                            <div class="ae-preview-top">
+                                <h3 class="ae-preview-title">
+                                    <i class="bi bi-broadcast-pin"></i>
+                                    Live Deployment Preview
+                                </h3>
+                                <span class="ae-tier-badge" id="previewTier">Standard</span>
+                            </div>
+
+                            <div class="ae-crowd-box">
+                                <div>
+                                    <div class="ae-crowd-box-lbl">Expected Crowd</div>
+                                    <div class="ae-crowd-box-val" id="previewCrowd">0</div>
+                                </div>
+                                <i class="bi bi-people-fill" style="font-size:1.5rem;color:#34d399;"></i>
+                            </div>
+
+                            <div class="ae-preview-list">
+                                <div class="ae-preview-tile">
+                                    <div class="ae-preview-tile-icon"><i class="bi bi-person-badge"></i></div>
+                                    <div class="ae-preview-tile-val" id="previewPolice">0</div>
+                                    <div class="ae-preview-tile-lbl">Police Officers</div>
+                                </div>
+
+                                <div class="ae-preview-tile">
+                                    <div class="ae-preview-tile-icon"><i class="bi bi-shield-shaded"></i></div>
+                                    <div class="ae-preview-tile-val" id="previewCommando">0</div>
+                                    <div class="ae-preview-tile-lbl">Commandos</div>
+                                </div>
+
+                                <div class="ae-preview-tile" style="grid-column: 1 / -1;">
+                                    <div class="ae-preview-tile-icon"><i class="bi bi-person-check"></i></div>
+                                    <div class="ae-preview-tile-val" id="previewGuards">0</div>
+                                    <div class="ae-preview-tile-lbl">Security Guards</div>
+                                </div>
+                            </div>
+
+                            <div class="ae-preview-total">
+                                <span class="ae-preview-total-lbl">Total Security Personnel</span>
+                                <span class="ae-preview-total-val" id="previewTotal">0</span>
+                            </div>
+                        </div>
+
+                        <div class="ae-tip-card">
+                            <i class="bi bi-lightbulb-fill"></i>
+                            <div>
+                                <strong>Auto-calculation rule:</strong>
+                                Crowd 1–100 → 2 police, 3 guards · 101–500 → 5 police, 2 commandos, 10 guards · 501–2,000 → 10 police, 5 commandos, 20 guards · 2,000+ → 20 police, 10 commandos, 40 guards. You can still adjust counts manually.
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div><!-- /.row -->
+        </form>
+    </div>
+</div>
+
+<script src="{% static 'js/datepicker.js' %}"></script>
+{% endblock %}
+
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const crowdField    = document.getElementById("id_crowd_size");
+    const policeField   = document.getElementById("id_police_count");
+    const commandoField = document.getElementById("id_commando_count");
+    const guardsField   = document.getElementById("id_security_guard_count");
+
+    const previewCrowd    = document.getElementById("previewCrowd");
+    const previewPolice   = document.getElementById("previewPolice");
+    const previewCommando = document.getElementById("previewCommando");
+    const previewGuards   = document.getElementById("previewGuards");
+    const previewTotal    = document.getElementById("previewTotal");
+    const previewTier     = document.getElementById("previewTier");
+
+    function flashWrap(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add("flash");
+        setTimeout(() => el.classList.remove("flash"), 550);
+    }
+
+    function updatePreview() {
+        const crowd    = parseInt(crowdField ? crowdField.value : 0, 10) || 0;
+        const police   = parseInt(policeField ? policeField.value : 0, 10) || 0;
+        const commando = parseInt(commandoField ? commandoField.value : 0, 10) || 0;
+        const guards   = parseInt(guardsField ? guardsField.value : 0, 10) || 0;
+        const total    = police + commando + guards;
+
+        if (previewCrowd)    previewCrowd.textContent    = crowd.toLocaleString();
+        if (previewPolice)   previewPolice.textContent   = police.toLocaleString();
+        if (previewCommando) previewCommando.textContent = commando.toLocaleString();
+        if (previewGuards)   previewGuards.textContent   = guards.toLocaleString();
+        if (previewTotal)    previewTotal.textContent    = total.toLocaleString();
+
+        if (previewTier) {
+            if (crowd === 0)          previewTier.textContent = "Awaiting Input";
+            else if (crowd <= 100)    previewTier.textContent = "Small Event";
+            else if (crowd <= 500)    previewTier.textContent = "Medium Crowd";
+            else if (crowd <= 2000)   previewTier.textContent = "Large Event";
+            else                      previewTier.textContent = "Massive Gathering";
+        }
+    }
+
+    function autoCalculateFromCrowd() {
+        const crowd = parseInt(crowdField.value, 10) || 0;
+        let police = 0, commandos = 0, guards = 0;
+
+        if (crowd > 0 && crowd <= 100) {
+            police = 2; commandos = 0; guards = 3;
+        } else if (crowd > 100 && crowd <= 500) {
+            police = 5; commandos = 2; guards = 10;
+        } else if (crowd > 500 && crowd <= 2000) {
+            police = 10; commandos = 5; guards = 20;
+        } else if (crowd > 2000) {
+            police = 20; commandos = 10; guards = 40;
+        } else if (crowd === 0) {
+            police = 0; commandos = 0; guards = 0;
+        }
+
+        if (policeField)   { policeField.value = police;     flashWrap("wrap_police_count"); }
+        if (commandoField) { commandoField.value = commandos; flashWrap("wrap_commando_count"); }
+        if (guardsField)   { guardsField.value = guards;     flashWrap("wrap_security_guard_count"); }
+
+        updatePreview();
+    }
+
+    if (crowdField) {
+        crowdField.addEventListener("input", autoCalculateFromCrowd);
+    }
+
+    [policeField, commandoField, guardsField].forEach(f => {
+        if (f) f.addEventListener("input", updatePreview);
+    });
+
+    // Initial sync on page load
+    updatePreview();
+});
+</script>
+{% endblock %}

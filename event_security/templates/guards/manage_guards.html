@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container my-5">
+
+    <div class="page-title-row">
+        <div>
+            <h2>Manage Security Guards</h2>
+            <p class="subtitle">Review and approve registered security personnel</p>
+        </div>
+    </div>
+
+    {% if guard_profiles %}
+    <div class="table-card reveal">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Guard</th>
+                        <th>Email</th>
+                        <th>Guard Type</th>
+                        <th>Experience</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for guard_profile in guard_profiles %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <span class="guard-avatar">
+                                    <i class="bi bi-person-fill"></i>
+                                </span>
+                                <strong>{{ guard_profile.user.username }}</strong>
+                            </div>
+                        </td>
+                        <td>
+                            <i class="bi bi-envelope text-muted me-1"></i>
+                            {{ guard_profile.user.email }}
+                        </td>
+                        <td>
+                            <span class="status-badge assigned">
+                                {{ guard_profile.profile.get_guard_type_display }}
+                            </span>
+                        </td>
+                        <td>{{ guard_profile.profile.experience }} years</td>
+                        <td>
+                            {% if guard_profile.profile.is_approved %}
+                                <span class="status-badge approved">Approved</span>
+                            {% else %}
+                                <span class="status-badge pending">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if not guard_profile.profile.is_approved %}
+                            <div class="action-group justify-content-end">
+                                <a href="{% url 'approve_guard' guard_profile.user.id %}"
+                                   class="btn btn-sm btn-success">
+                                    <i class="bi bi-check-circle me-1"></i> Approve
+                                </a>
+                                <a href="{% url 'reject_guard' guard_profile.user.id %}"
+                                   class="btn btn-sm btn-danger">
+                                    <i class="bi bi-x-circle me-1"></i> Reject
+                                </a>
+                            </div>
+                            {% else %}
+                            <span class="text-muted small">
+                                <i class="bi bi-check2-circle me-1 text-success"></i>
+                                Already approved
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state reveal">
+        <i class="bi bi-people"></i>
+        <h5>No security guards found</h5>
+        <p class="mb-0">Registered guards will appear here for review and approval.</p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,757 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+/* ============================================================
+   About Page — Scoped Premium Design System
+   ============================================================ */
+.ab-page {
+    padding-bottom: 5rem;
+    background: var(--paper);
+}
+
+/* ---------- Hero Banner ---------- */
+.ab-hero {
+    position: relative;
+    padding: 5rem 0 4.5rem;
+    background: linear-gradient(135deg, #0b1220 0%, #111a2e 55%, #16233b 100%);
+    color: #fff;
+    overflow: hidden;
+    margin-bottom: 4rem;
+}
+
+.ab-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 18% 25%, rgba(16, 185, 129, 0.25), transparent 45%),
+        radial-gradient(circle at 82% 75%, rgba(245, 158, 11, 0.16), transparent 45%);
+    pointer-events: none;
+}
+
+.ab-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at center, black 25%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 25%, transparent 80%);
+    pointer-events: none;
+}
+
+.ab-hero > .container { position: relative; z-index: 2; }
+
+.ab-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    padding: 0.4rem 0.95rem;
+    border-radius: 999px;
+    margin-bottom: 1.25rem;
+}
+
+.ab-hero h1 {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(2rem, 4.2vw, 3.1rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    color: #fff;
+    margin-bottom: 1.25rem;
+}
+
+.ab-hero h1 .accent {
+    background: linear-gradient(135deg, #34d399 0%, #10b981 55%, #fbbf24 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.ab-hero-lead {
+    font-size: 1.05rem;
+    color: rgba(255, 255, 255, 0.72);
+    max-width: 580px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.ab-hero-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 2rem;
+}
+
+.ab-hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.88);
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 0.45rem 0.95rem;
+    border-radius: 12px;
+    backdrop-filter: blur(8px);
+}
+
+.ab-hero-pill i { color: #34d399; }
+
+/* ---------- Section Header ---------- */
+.ab-section-head {
+    text-align: center;
+    max-width: 620px;
+    margin: 0 auto 3rem;
+}
+
+.ab-section-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--emerald-600, #059669);
+    background: var(--emerald-50, #ecfdf5);
+    padding: 0.38rem 0.85rem;
+    border-radius: 999px;
+    margin-bottom: 0.85rem;
+}
+
+.ab-section-head h2 {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(1.6rem, 3vw, 2.25rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--ink-900, #0b1220);
+    margin-bottom: 0.6rem;
+}
+
+.ab-section-head p {
+    color: var(--slate-500, #64748b);
+    font-size: 0.98rem;
+    margin: 0;
+}
+
+/* ---------- Mission Bento ---------- */
+.ab-mission {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 1.5rem;
+    margin-bottom: 4.5rem;
+}
+
+.ab-mission-main {
+    background: #fff;
+    border: 1px solid rgba(11, 18, 32, 0.07);
+    border-radius: 22px;
+    padding: 2.25rem;
+    box-shadow: 0 4px 12px rgba(11, 18, 32, 0.04), 0 16px 40px rgba(11, 18, 32, 0.06);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.ab-mission-main::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--emerald-500, #10b981), var(--amber-500, #f59e0b));
+}
+
+.ab-mission-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--emerald-50, #ecfdf5);
+    color: var(--emerald-600, #059669);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.ab-mission-main h3 {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--ink-900, #0b1220);
+    margin-bottom: 0.85rem;
+}
+
+.ab-mission-main p {
+    color: var(--slate-500, #64748b);
+    font-size: 0.96rem;
+    line-height: 1.75;
+    margin: 0;
+}
+
+.ab-mission-stats {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+.ab-stat-box {
+    background: #fff;
+    border: 1px solid rgba(11, 18, 32, 0.07);
+    border-radius: 18px;
+    padding: 1.25rem 1.4rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: 0 2px 8px rgba(11, 18, 32, 0.04);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.ab-stat-box:hover {
+    transform: translateY(-2px);
+    border-color: rgba(16, 185, 129, 0.3);
+}
+
+.ab-stat-box-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--emerald-50, #ecfdf5);
+    color: var(--emerald-600, #059669);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+}
+
+.ab-stat-box.amber .ab-stat-box-icon {
+    background: #fffbeb;
+    color: #d97706;
+}
+
+.ab-stat-box-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--ink-900, #0b1220);
+    margin-bottom: 0.15rem;
+}
+
+.ab-stat-box-sub {
+    font-size: 0.8rem;
+    color: var(--slate-500, #64748b);
+}
+
+/* ---------- Services Grid ---------- */
+.ab-services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.35rem;
+    margin-bottom: 4.5rem;
+}
+
+.ab-service-card {
+    background: #fff;
+    border: 1px solid rgba(11, 18, 32, 0.07);
+    border-radius: 20px;
+    padding: 1.75rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.ab-service-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--emerald-500, #10b981), var(--amber-500, #f59e0b));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+}
+
+.ab-service-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(11, 18, 32, 0.09);
+    border-color: rgba(16, 185, 129, 0.25);
+}
+
+.ab-service-card:hover::before { transform: scaleX(1); }
+
+.ab-service-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.15rem;
+}
+
+.ab-service-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: var(--emerald-50, #ecfdf5);
+    color: var(--emerald-600, #059669);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    transition: all 0.25s ease;
+}
+
+.ab-service-card:hover .ab-service-icon {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    transform: scale(1.06);
+}
+
+.ab-service-card.amber .ab-service-icon {
+    background: #fffbeb;
+    color: #d97706;
+}
+.ab-service-card.amber:hover .ab-service-icon {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #fff;
+}
+
+.ab-service-num {
+    font-family: 'Sora', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--slate-400, #94a3b8);
+    letter-spacing: 0.05em;
+}
+
+.ab-service-card h4 {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink-900, #0b1220);
+    margin-bottom: 0.5rem;
+}
+
+.ab-service-card p {
+    font-size: 0.88rem;
+    color: var(--slate-500, #64748b);
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* ---------- Team Grid (Dynamic) ---------- */
+.ab-team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 4.5rem;
+}
+
+.ab-team-card {
+    background: #fff;
+    border: 1px solid rgba(11, 18, 32, 0.07);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(11, 18, 32, 0.04);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    text-align: center;
+}
+
+.ab-team-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 40px rgba(11, 18, 32, 0.1);
+    border-color: rgba(16, 185, 129, 0.25);
+}
+
+.ab-team-photo-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3.6;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0b1220, #16233b);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ab-team-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    transition: transform 0.4s ease;
+    display: block;
+}
+
+.ab-team-card:hover .ab-team-photo {
+    transform: scale(1.05);
+}
+
+/* Fallback when no photo is uploaded */
+.ab-team-avatar-fallback {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    font-family: 'Sora', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 28px rgba(16, 185, 129, 0.35);
+}
+
+.ab-team-badge {
+    position: absolute;
+    bottom: 0.75rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(11, 18, 32, 0.82);
+    color: #34d399;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    backdrop-filter: blur(8px);
+    white-space: nowrap;
+}
+
+.ab-team-info {
+    padding: 1.35rem 1.25rem 1.5rem;
+}
+
+.ab-team-info h5 {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink-900, #0b1220);
+    margin-bottom: 0.25rem;
+}
+
+.ab-team-info p {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--emerald-600, #059669);
+    margin: 0;
+}
+
+/* ---------- CTA Banner ---------- */
+.ab-cta {
+    background: linear-gradient(135deg, #0b1220 0%, #111a2e 55%, #16233b 100%);
+    border-radius: 24px;
+    padding: 3.5rem 2rem;
+    text-align: center;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(11, 18, 32, 0.18);
+}
+
+.ab-cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(245, 158, 11, 0.15), transparent 45%);
+    pointer-events: none;
+}
+
+.ab-cta > * { position: relative; z-index: 2; }
+
+.ab-cta-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #34d399;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.45rem;
+    margin-bottom: 1.25rem;
+}
+
+.ab-cta h3 {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(1.45rem, 2.8vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #fff;
+    margin-bottom: 0.65rem;
+}
+
+.ab-cta p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.98rem;
+    max-width: 480px;
+    margin: 0 auto 1.85rem;
+    line-height: 1.65;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 991px) {
+    .ab-mission { grid-template-columns: 1fr; }
+    .ab-mission-stats { grid-template-columns: repeat(3, 1fr); }
+    .ab-services-grid { grid-template-columns: repeat(2, 1fr); }
+    .ab-team-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 767px) {
+    .ab-hero { padding: 3.25rem 0 3rem; margin-bottom: 2.5rem; }
+    .ab-mission-stats { grid-template-columns: 1fr; }
+    .ab-services-grid { grid-template-columns: 1fr; }
+    .ab-team-grid {
+        grid-template-columns: 1fr;
+        max-width: 380px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .ab-cta { padding: 2.5rem 1.35rem; }
+    .ab-mission-main { padding: 1.5rem; }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="ab-page">
+
+    <!-- ============ HERO ============ -->
+    <section class="ab-hero">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <span class="ab-eyebrow">
+                        <i class="bi bi-shield-fill-check"></i>
+                        About EventSecure
+                    </span>
+
+                    <h1>
+                        Precision security for<br>
+                        <span class="accent">every event that matters.</span>
+                    </h1>
+
+                    <p class="ab-hero-lead">
+                        We combine disciplined personnel, structured risk planning, and
+                        modern coordination tools so organizers can focus on the event
+                        while we protect the people.
+                    </p>
+
+                    <div class="ab-hero-pills">
+                        <span class="ab-hero-pill">
+                            <i class="bi bi-patch-check-fill"></i> Vetted Professionals
+                        </span>
+                        <span class="ab-hero-pill">
+                            <i class="bi bi-lightning-charge-fill"></i> Rapid Deployment
+                        </span>
+                        <span class="ab-hero-pill">
+                            <i class="bi bi-clipboard2-check-fill"></i> End-to-End Planning
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+
+        <!-- ============ MISSION ============ -->
+        <div class="ab-mission reveal">
+            <div class="ab-mission-main">
+                <span class="ab-mission-icon">
+                    <i class="bi bi-bullseye"></i>
+                </span>
+                <h3>Our Mission</h3>
+                <p>
+                    At EventSecure, our mission is to provide top-tier security solutions
+                    for events of all sizes. We understand that the safety of your guests
+                    and the success of your event are paramount. With our professional
+                    security personnel and advanced planning tools, we ensure that your
+                    event runs smoothly and securely.
+                </p>
+            </div>
+
+            <div class="ab-mission-stats">
+                <div class="ab-stat-box">
+                    <span class="ab-stat-box-icon">
+                        <i class="bi bi-shield-lock-fill"></i>
+                    </span>
+                    <div>
+                        <div class="ab-stat-box-title">Disciplined Personnel</div>
+                        <div class="ab-stat-box-sub">Police, commandos &amp; guards</div>
+                    </div>
+                </div>
+
+                <div class="ab-stat-box amber">
+                    <span class="ab-stat-box-icon">
+                        <i class="bi bi-diagram-3-fill"></i>
+                    </span>
+                    <div>
+                        <div class="ab-stat-box-title">Smart Planning</div>
+                        <div class="ab-stat-box-sub">Crowd-based auto requirements</div>
+                    </div>
+                </div>
+
+                <div class="ab-stat-box">
+                    <span class="ab-stat-box-icon">
+                        <i class="bi bi-file-earmark-check-fill"></i>
+                    </span>
+                    <div>
+                        <div class="ab-stat-box-title">Verified Reporting</div>
+                        <div class="ab-stat-box-sub">PDF duty records &amp; completion notes</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ SERVICES ============ -->
+        <div class="ab-section-head reveal">
+            <span class="ab-section-tag">Our Services</span>
+            <h2>A complete security stack</h2>
+            <p>Every layer of protection tailored to your venue, crowd size, and guest profile.</p>
+        </div>
+
+        <div class="ab-services-grid">
+            <!-- 01 -->
+            <div class="ab-service-card reveal">
+                <div class="ab-service-top">
+                    <span class="ab-service-icon"><i class="bi bi-shield-check"></i></span>
+                    <span class="ab-service-num">01</span>
+                </div>
+                <h4>Event Security Planning</h4>
+                <p>Comprehensive security assessments and customized deployment plans for your event.</p>
+            </div>
+
+            <!-- 02 -->
+            <div class="ab-service-card amber reveal">
+                <div class="ab-service-top">
+                    <span class="ab-service-icon"><i class="bi bi-people-fill"></i></span>
+                    <span class="ab-service-num">02</span>
+                </div>
+                <h4>Crowd Management</h4>
+                <p>Professional staff to manage crowds, control entry flow, and ensure orderly conduct.</p>
+            </div>
+
+            <!-- 03 -->
+            <div class="ab-service-card reveal">
+                <div class="ab-service-top">
+                    <span class="ab-service-icon"><i class="bi bi-clipboard2-check-fill"></i></span>
+                    <span class="ab-service-num">03</span>
+                </div>
+                <h4>Risk Assessment</h4>
+                <p>Identification and mitigation of potential security risks before and during the event.</p>
+            </div>
+
+            <!-- 04 -->
+            <div class="ab-service-card reveal">
+                <div class="ab-service-top">
+                    <span class="ab-service-icon"><i class="bi bi-broadcast-pin"></i></span>
+                    <span class="ab-service-num">04</span>
+                </div>
+                <h4>Emergency Response</h4>
+                <p>Trained personnel ready to handle urgent situations with clear coordination protocols.</p>
+            </div>
+
+            <!-- 05 -->
+            <div class="ab-service-card amber reveal">
+                <div class="ab-service-top">
+                    <span class="ab-service-icon"><i class="bi bi-person-badge-fill"></i></span>
+                    <span class="ab-service-num">05</span>
+                </div>
+                <h4>VIP Protection</h4>
+                <p>Dedicated security escorts and controlled access for high-profile guests and speakers.</p>
+            </div>
+
+            <!-- 06 -->
+            <div class="ab-service-card reveal" style="background: linear-gradient(135deg, #ecfdf5, #f0fdf4); border-color: rgba(16,185,129,0.25);">
+                <div class="ab-service-top">
+                    <span class="ab-service-icon" style="background:#10b981;color:#fff;">
+                        <i class="bi bi-lightning-charge-fill"></i>
+                    </span>
+                    <span class="ab-service-num">24/7</span>
+                </div>
+                <h4>Live Duty Coordination</h4>
+                <p>Track approvals, guard assignments, and completion reports from one centralized dashboard.</p>
+            </div>
+        </div>
+
+        <!-- ============ TEAM (DYNAMIC — managed from Django Admin) ============ -->
+        <div class="ab-section-head reveal">
+            <span class="ab-section-tag">Leadership</span>
+            <h2>Meet our team</h2>
+            <p>Highly trained security professionals with backgrounds in law enforcement, military, and private security.</p>
+        </div>
+
+        {% if team_members %}
+        <div class="ab-team-grid">
+            {% for member in team_members %}
+            <div class="ab-team-card reveal">
+                <div class="ab-team-photo-wrap">
+                    {% if member.image_url %}
+                        <img src="{{ member.image_url }}"
+                             alt="{{ member.name }}"
+                             class="ab-team-photo">
+                    {% else %}
+                        <div class="ab-team-avatar-fallback">
+                            {{ member.initial }}
+                        </div>
+                    {% endif %}
+
+                    {% if member.badge %}
+                        <span class="ab-team-badge">{{ member.badge }}</span>
+                    {% endif %}
+                </div>
+                <div class="ab-team-info">
+                    <h5>{{ member.name }}</h5>
+                    <p>{{ member.role }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state reveal mb-5">
+            <i class="bi bi-people"></i>
+            <h5>Team profiles coming soon</h5>
+            <p>Add team members from the Django Admin under <strong>Team Members</strong>.</p>
+        </div>
+        {% endif %}
+
+        <!-- ============ CTA ============ -->
+        <div class="ab-cta reveal">
+            <div class="ab-cta-icon">
+                <i class="bi bi-envelope-paper-fill"></i>
+            </div>
+            <h3>Ready to secure your next event?</h3>
+            <p>
+                Have questions or ready to plan security for an upcoming event?
+                Reach out to our team for a consultation.
+            </p>
+            <a href="{% url 'contact' %}" class="btn btn-hero-primary btn-xl">
+                Contact Our Team <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

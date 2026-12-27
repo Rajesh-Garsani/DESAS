@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="confirm-card reveal">
+
+        <div class="confirm-hero danger">
+            <div class="confirm-icon">
+                <i class="bi bi-x-circle"></i>
+            </div>
+            <h4>Reject Assignment</h4>
+            <p>{{ assignment.event.name }}</p>
+        </div>
+
+        <div class="confirm-body">
+            <div class="detail-section-title">
+                <i class="bi bi-chat-left-text"></i> Reason for Rejection
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <div class="mb-4">
+                    <label for="reason" class="form-label">
+                        Please explain why you can't take this assignment
+                    </label>
+                    <textarea name="reason" id="reason"
+                              class="form-control"
+                              rows="4"
+                              placeholder="e.g., Scheduling conflict, prior commitment, travel unavailable…"
+                              required></textarea>
+                    <div class="form-text">
+                        This helps the admin reassign the duty to another guard.
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between gap-2 flex-wrap">
+                    <a href="{% url 'guard_dashboard' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-x-circle me-1"></i> Submit Rejection
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

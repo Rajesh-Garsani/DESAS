@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+.rl-page { padding: 3rem 0 5rem; background: var(--paper); }
+
+.rl-hero { text-align: center; margin-bottom: 3rem; }
+
+.rl-hero .eyebrow {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--emerald-600);
+    background: var(--emerald-50);
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+}
+
+.rl-hero h1 {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(1.75rem, 3.5vw, 2.4rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.5rem;
+}
+
+.rl-hero p {
+    color: var(--slate-500);
+    font-size: 1rem;
+    max-width: 540px;
+    margin: 0 auto;
+}
+
+.rl-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+}
+
+.rl-card {
+    background: #fff;
+    border: 1px solid rgba(11, 18, 32, 0.06);
+    border-radius: 18px;
+    padding: 1.5rem;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+.rl-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--amber-500), var(--emerald-500));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+}
+
+.rl-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 12px rgba(11, 18, 32, 0.05), 0 16px 40px rgba(11, 18, 32, 0.09);
+    border-color: rgba(16, 185, 129, 0.22);
+}
+
+.rl-card:hover::before { transform: scaleX(1); }
+
+.rl-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.rl-stars {
+    color: var(--amber-500);
+    font-size: 0.88rem;
+    letter-spacing: 2px;
+    display: inline-flex;
+    gap: 1px;
+}
+
+.rl-rating-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #b45309;
+    background: var(--warning-50);
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+}
+
+.rl-event-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--emerald-600);
+    margin-bottom: 0.75rem;
+}
+
+.rl-event-line i { font-size: 0.82rem; }
+
+.rl-quote {
+    font-size: 0.94rem;
+    color: var(--ink-700);
+    line-height: 1.65;
+    margin: 0 0 1.35rem;
+    flex: 1;
+}
+
+.rl-author {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--slate-100);
+}
+
+.rl-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--emerald-500), var(--emerald-600));
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}
+
+.rl-author-info { min-width: 0; flex: 1; line-height: 1.25; }
+
+.rl-author-name {
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--ink-900);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+
+.rl-verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: var(--emerald-600);
+    background: var(--emerald-50);
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.rl-date {
+    font-size: 0.76rem;
+    color: var(--slate-500);
+    margin-top: 0.15rem;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+@media (max-width: 767px) {
+    .rl-grid { grid-template-columns: 1fr; }
+    .rl-page { padding: 2rem 0 3rem; }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="rl-page">
+    <div class="container">
+        <div class="rl-hero reveal">
+            <span class="eyebrow">Testimonials</span>
+            <h1>What organizers are saying</h1>
+            <p>Real feedback from teams who secured their events with EventSecure.</p>
+        </div>
+
+        {% if reviews %}
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="rl-grid">
+                    {% for review in reviews %}
+                    <article class="rl-card reveal">
+                        <div class="rl-card-top">
+                            <span class="rl-stars">
+                                {% for _ in "12345"|make_list %}
+                                    {% if forloop.counter <= review.rating %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+                            <span class="rl-rating-pill">
+                                <i class="bi bi-star-fill" style="font-size:0.65rem;"></i>
+                                {{ review.rating }}/5
+                            </span>
+                        </div>
+
+                        <div class="rl-event-line">
+                            <i class="bi bi-calendar-event"></i>
+                            {{ review.event.name }}
+                        </div>
+
+                        <p class="rl-quote">"{{ review.message }}"</p>
+
+                        <div class="rl-author">
+                            <span class="rl-avatar">
+                                {{ review.registrar.username|slice:":1"|upper }}
+                            </span>
+                            <div class="rl-author-info">
+                                <div class="rl-author-name">
+                                    {{ review.registrar.username }}
+                                    <span class="rl-verified">
+                                        <i class="bi bi-patch-check-fill"></i> Verified
+                                    </span>
+                                </div>
+                                <div class="rl-date">
+                                    <i class="bi bi-clock"></i>
+                                    {{ review.created_at|date:"M d, Y" }}
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+
+                <div class="text-center mt-4">
+                    <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Back to home
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state reveal">
+            <i class="bi bi-chat-square-quote"></i>
+            <h5>No reviews yet</h5>
+            <p>Reviews will appear here once clients submit them.</p>
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Back to home
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

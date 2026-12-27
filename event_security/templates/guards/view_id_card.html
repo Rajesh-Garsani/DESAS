@@ -1,0 +1,688 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+/* ============================================================
+   Security Guard Digital ID Card — Self-Contained Pro UI
+   ============================================================ */
+.idc-page {
+    padding: 2.5rem 0 5rem;
+    background: var(--paper, #f8fafc);
+    min-height: calc(100vh - 68px);
+}
+
+.idc-wrap {
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+/* ---------- Top Page Header ---------- */
+.idc-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.75rem;
+}
+
+.idc-topbar h2 {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--ink-900, #0b1220);
+    margin: 0 0 0.2rem;
+}
+
+.idc-topbar p {
+    font-size: 0.88rem;
+    color: var(--slate-500, #64748b);
+    margin: 0;
+}
+
+/* ---------- ID Badge Card ---------- */
+.idc-card {
+    background: #fff;
+    border-radius: 26px;
+    border: 1px solid rgba(11, 18, 32, 0.08);
+    box-shadow:
+        0 4px 12px rgba(11, 18, 32, 0.04),
+        0 24px 60px rgba(11, 18, 32, 0.12);
+    overflow: hidden;
+    position: relative;
+}
+
+/* ---------- Card Header (Holographic Navy/Emerald) ---------- */
+.idc-head {
+    position: relative;
+    padding: 1.65rem 1.75rem 1.5rem;
+    background: linear-gradient(135deg, #0b1220 0%, #111a2e 55%, #16233b 100%);
+    color: #fff;
+    overflow: hidden;
+    border-bottom: 3px solid #10b981;
+}
+
+.idc-head::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.28), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.16), transparent 45%);
+    pointer-events: none;
+}
+
+.idc-head::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+}
+
+.idc-head > * { position: relative; z-index: 2; }
+
+.idc-head-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.15rem;
+}
+
+.idc-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: 'Sora', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: -0.02em;
+    color: #fff;
+}
+
+.idc-brand-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.88rem;
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+}
+
+.idc-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0.32rem 0.7rem;
+    border-radius: 999px;
+    backdrop-filter: blur(8px);
+}
+
+.idc-status-pill.approved {
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.42);
+}
+
+.idc-status-pill.pending {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.42);
+}
+
+.idc-head-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.65);
+    margin: 0;
+}
+
+/* ---------- Card Body ---------- */
+.idc-body {
+    padding: 1.85rem 1.75rem 1.65rem;
+    position: relative;
+}
+
+/* Subtle watermark in background */
+.idc-body::after {
+    content: 'EVENTSECURE';
+    position: absolute;
+    right: -10px;
+    bottom: 8px;
+    font-family: 'Sora', sans-serif;
+    font-size: 2.6rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: rgba(11, 18, 32, 0.025);
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+}
+
+.idc-body > * { position: relative; z-index: 1; }
+
+/* Profile Row */
+.idc-profile-row {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 1.65rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px dashed #cbd5e1;
+}
+
+.idc-photo-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.idc-photo {
+    width: 108px;
+    height: 126px;
+    object-fit: cover;
+    border-radius: 16px;
+    border: 3px solid #fff;
+    box-shadow:
+        0 8px 22px rgba(11, 18, 32, 0.16),
+        0 0 0 2px rgba(16, 185, 129, 0.35);
+    display: block;
+    background: #e2e8f0;
+}
+
+.idc-photo-placeholder {
+    width: 108px;
+    height: 126px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+    border: 2px dashed rgba(16, 185, 129, 0.4);
+    color: #059669;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font-size: 2rem;
+}
+
+.idc-photo-placeholder span {
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.idc-photo-check {
+    position: absolute;
+    bottom: -6px;
+    right: -6px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    border: 2.5px solid #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    box-shadow: 0 4px 10px rgba(16, 185, 129, 0.35);
+}
+
+.idc-identity {
+    flex: 1;
+    min-width: 0;
+}
+
+.idc-name {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: #0b1220;
+    margin: 0 0 0.35rem;
+    line-height: 1.15;
+    word-break: break-word;
+}
+
+.idc-role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #059669;
+    background: #ecfdf5;
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    padding: 0.28rem 0.7rem;
+    border-radius: 999px;
+    margin-bottom: 0.65rem;
+}
+
+.idc-exp-line {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.84rem;
+    color: #475569;
+    font-weight: 500;
+}
+
+.idc-exp-line i { color: #f59e0b; }
+
+/* Info Tiles */
+.idc-info-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+    margin-bottom: 1.5rem;
+}
+
+.idc-info-tile {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.78rem 0.95rem;
+    background: #f8fafc;
+    border: 1px solid rgba(11, 18, 32, 0.06);
+    border-radius: 14px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.idc-info-tile:hover {
+    background: #fff;
+    border-color: rgba(16, 185, 129, 0.3);
+}
+
+.idc-info-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #ecfdf5;
+    color: #059669;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.idc-info-tile.amber .idc-info-icon {
+    background: #fffbeb;
+    color: #d97706;
+}
+
+.idc-info-text { min-width: 0; flex: 1; }
+
+.idc-info-lbl {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin-bottom: 0.1rem;
+}
+
+.idc-info-val {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #0b1220;
+    word-break: break-word;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Security / Barcode Strip */
+.idc-strip {
+    background: #f1f5f9;
+    border: 1px solid rgba(11, 18, 32, 0.07);
+    border-radius: 14px;
+    padding: 0.85rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.35rem;
+}
+
+.idc-strip-left {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.idc-barcode {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 28px;
+}
+
+.idc-barcode span {
+    display: block;
+    width: 2px;
+    height: 100%;
+    background: #0b1220;
+    opacity: 0.82;
+}
+
+.idc-barcode span:nth-child(3n) { width: 4px; }
+.idc-barcode span:nth-child(4n) { width: 1.5px; opacity: 0.55; }
+.idc-barcode span:nth-child(5n) { width: 3px; }
+
+.idc-strip-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    display: block;
+}
+
+.idc-strip-sub {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #0b1220;
+}
+
+.idc-id-pill {
+    font-family: 'Sora', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #059669;
+    background: #ecfdf5;
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    padding: 0.35rem 0.75rem;
+    border-radius: 10px;
+    white-space: nowrap;
+}
+
+/* Card Footer: Signature */
+.idc-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    padding-top: 0.25rem;
+}
+
+.idc-sig {
+    font-size: 0.74rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.idc-sig-line {
+    display: block;
+    width: 145px;
+    border-top: 1.5px solid #475569;
+    margin-bottom: 0.25rem;
+}
+
+.idc-sig-name {
+    font-family: 'Sora', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #0b1220;
+    margin-bottom: 0.1rem;
+}
+
+/* ---------- Action Buttons ---------- */
+.idc-actions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 1.75rem;
+}
+
+.idc-btn-pdf {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.94rem;
+    padding: 0.8rem 1.5rem;
+    border-radius: 14px;
+    border: none;
+    color: #fff;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    box-shadow: 0 10px 28px rgba(16, 185, 129, 0.3);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    text-decoration: none;
+}
+
+.idc-btn-pdf:hover {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 36px rgba(16, 185, 129, 0.42);
+    filter: brightness(1.04);
+}
+
+.idc-btn-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    font-size: 0.94rem;
+    padding: 0.8rem 1.35rem;
+    border-radius: 14px;
+    background: #fff;
+    border: 1.5px solid #e2e8f0;
+    color: #334155;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.idc-btn-back:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    color: #0b1220;
+    transform: translateY(-2px);
+}
+
+/* ---------- Print Styles ---------- */
+@media print {
+    nav, footer, .idc-topbar, .idc-actions { display: none !important; }
+    .idc-page { padding: 0 !important; background: #fff !important; }
+    .idc-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 480px) {
+    .idc-profile-row { flex-direction: column; text-align: center; }
+    .idc-exp-line { justify-content: center; }
+    .idc-head, .idc-body { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .idc-actions { flex-direction: column; }
+    .idc-btn-pdf, .idc-btn-back { width: 100%; }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="idc-page">
+    <div class="container">
+
+        <div class="idc-wrap">
+
+            <!-- Top Header -->
+            <div class="idc-topbar reveal">
+                <div>
+                    <h2>Security Guard ID Card</h2>
+                    <p>Official digital credential for on-duty verification</p>
+                </div>
+            </div>
+
+            <!-- ============ ID CARD ============ -->
+            <div class="idc-card reveal">
+
+                <!-- Header -->
+                <div class="idc-head">
+                    <div class="idc-head-top">
+                        <div class="idc-brand">
+                            <span class="idc-brand-icon"><i class="bi bi-shield-fill-check"></i></span>
+                            <span>EventSecure</span>
+                        </div>
+
+                        {% if guard_profile.is_approved %}
+                            <span class="idc-status-pill approved">
+                                <i class="bi bi-patch-check-fill"></i> Approved
+                            </span>
+                        {% else %}
+                            <span class="idc-status-pill pending">
+                                <i class="bi bi-hourglass-split"></i> Pending
+                            </span>
+                        {% endif %}
+                    </div>
+                    <p class="idc-head-title">Official Security Personnel Credential</p>
+                </div>
+
+                <!-- Body -->
+                <div class="idc-body">
+
+                    <!-- Photo + Name -->
+                    <div class="idc-profile-row">
+                        <div class="idc-photo-wrap">
+                            {% if guard_profile.photo %}
+                                <img src="{{ guard_profile.photo.url }}"
+                                     alt="{{ guard_profile.user.username }}"
+                                     class="idc-photo">
+                            {% else %}
+                                <div class="idc-photo-placeholder">
+                                    <i class="bi bi-person-fill"></i>
+                                    <span>No Photo</span>
+                                </div>
+                            {% endif %}
+
+                            {% if guard_profile.is_approved %}
+                            <span class="idc-photo-check" title="Verified Guard">
+                                <i class="bi bi-check-lg"></i>
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="idc-identity">
+                            <h3 class="idc-name">{{ guard_profile.user.username }}</h3>
+
+                            <div class="idc-role-badge">
+                                <i class="bi bi-shield-lock-fill"></i>
+                                {{ guard_profile.get_guard_type_display }}
+                            </div>
+
+                            <div class="idc-exp-line">
+                                <i class="bi bi-star-fill"></i>
+                                <span>{{ guard_profile.experience }} years of field experience</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Info Tiles -->
+                    <div class="idc-info-grid">
+
+                        <div class="idc-info-tile">
+                            <span class="idc-info-icon">
+                                <i class="bi bi-envelope-fill"></i>
+                            </span>
+                            <div class="idc-info-text">
+                                <span class="idc-info-lbl">Email Address</span>
+                                <span class="idc-info-val">{{ guard_profile.user.email }}</span>
+                            </div>
+                        </div>
+
+                        <div class="idc-info-tile">
+                            <span class="idc-info-icon">
+                                <i class="bi bi-telephone-fill"></i>
+                            </span>
+                            <div class="idc-info-text">
+                                <span class="idc-info-lbl">Phone Number</span>
+                                <span class="idc-info-val">{{ guard_profile.user.phone }}</span>
+                            </div>
+                        </div>
+
+                        <div class="idc-info-tile amber">
+                            <span class="idc-info-icon">
+                                <i class="bi bi-credit-card-2-front-fill"></i>
+                            </span>
+                            <div class="idc-info-text">
+                                <span class="idc-info-lbl">CNIC / National ID</span>
+                                <span class="idc-info-val">{{ guard_profile.cnic }}</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Security Strip -->
+                    <div class="idc-strip">
+                        <div class="idc-strip-left">
+                            <div class="idc-barcode" aria-hidden="true">
+                                <span></span><span></span><span></span><span></span><span></span>
+                                <span></span><span></span><span></span><span></span><span></span>
+                                <span></span><span></span><span></span><span></span><span></span>
+                                <span></span><span></span><span></span><span></span><span></span>
+                            </div>
+                            <div>
+                                <span class="idc-strip-label">Credential Status</span>
+                                <span class="idc-strip-sub">
+                                    {% if guard_profile.is_approved %}Active &amp; Verified{% else %}Awaiting Admin Approval{% endif %}
+                                </span>
+                            </div>
+                        </div>
+
+                        <span class="idc-id-pill">ES-{{ guard_profile.user.id }}</span>
+                    </div>
+
+                    <!-- Signature Footer -->
+                    <div class="idc-foot">
+                        <div class="idc-sig">
+                            <span class="idc-sig-line"></span>
+                            Authorized Signature
+                        </div>
+                        <div class="text-end">
+                            <span class="idc-strip-label">Issued By</span>
+                            <div style="font-size:0.82rem;font-weight:700;color:#0b1220;">
+                                EventSecure HQ
+                            </div>
+                        </div>
+                    </div>
+
+                </div><!-- /.idc-body -->
+            </div><!-- /.idc-card -->
+
+            <!-- Action Buttons -->
+            <div class="idc-actions reveal">
+                <a href="{% url 'download_id_card' %}" class="idc-btn-pdf">
+                    <i class="bi bi-file-earmark-arrow-down-fill"></i>
+                    Download as PDF
+                </a>
+                <a href="{% url 'guard_dashboard' %}" class="idc-btn-back">
+                    <i class="bi bi-arrow-left"></i>
+                    Back to Dashboard
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
